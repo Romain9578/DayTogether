@@ -4,7 +4,6 @@ DayTogether est une application Android d’agenda familial réalisée dans le c
 
 ## Fonctionnalités prévues
 
-- Filtres pour choisir les événements affichés, notamment par profil.
 - Checklists pour suivre les tâches à effectuer.
 - Notifications de rappel.
 
@@ -15,6 +14,8 @@ Le module Android `:app` propose quatre onglets Compose et Material 3. Le calend
 La gestion des profils a été validée manuellement par l’utilisateur sur l’émulateur Android. Les essais ont confirmé la création, le choix des couleurs, l’affichage des initiales, la modification du nom et de la couleur, la suppression, le blocage des noms vides et la conservation des profils après arrêt et relance. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
 Les événements peuvent être créés depuis l’accueil ou le calendrier, avec un titre obligatoire, une description facultative, une date, une heure, un profil et une catégorie. L’accueil liste les prochains événements dans l’ordre chronologique. Le calendrier indique les jours concernés avec les couleurs des profils, et la date sélectionnée est proposée à la création. Une carte ouvre les détails et donne accès à la modification et à la suppression avec confirmation.
+
+Les filtres d’événements sont partagés entre l’accueil et le calendrier. Ils permettent de choisir plusieurs profils et une catégorie parmi Travail, Études, Santé, Famille, Loisirs et Autre. Les deux critères se combinent et s’appliquent également aux indicateurs de couleur du calendrier. Les critères actifs sont affichés, un bouton permet de les réinitialiser et un message apparaît si aucun événement ne correspond. La sélection est conservée lors d’un changement d’onglet ou d’une rotation. L’utilisateur a validé ces comportements sur émulateur Android, ainsi que le filtrage par profil ou par catégorie, leur combinaison, la sélection de plusieurs profils, le message sans résultat, la réinitialisation et les indicateurs de couleur. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
 La base Room version 2 ajoute les événements avec une clé étrangère vers les profils. La migration depuis la version 1 conserve les profils existants. Si un profil est encore associé à des événements, une fenêtre avec un seul bouton « OK » explique qu’il faut d’abord réattribuer ou supprimer ces événements.
 

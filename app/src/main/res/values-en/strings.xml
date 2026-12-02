@@ -64,4 +64,15 @@
         <item quantity="one">%1$s, %2$d event</item>
         <item quantity="other">%1$s, %2$d events</item>
     </plurals>
+    <string name="event_filters">Filters</string>
+    <string name="event_filter_reset">Reset</string>
+    <string name="event_filter_all_profiles">All profiles</string>
+    <string name="event_filter_category">Category</string>
+    <string name="event_filter_all_categories">All categories</string>
+    <string name="event_no_filtered_upcoming">No upcoming events match the filters.</string>
+    <string name="event_no_filtered_day">No events on this day match the filters.</string>
+    <plurals name="event_filter_profiles_active">
+        <item quantity="one">%d profile selected</item>
+        <item quantity="other">%d profiles selected</item>
+    </plurals>
 </resources>

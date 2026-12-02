@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.daytogether.app.data.model.Event
+import com.daytogether.app.data.model.EventCategory
 import com.daytogether.app.data.model.EventInput
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.data.repository.EventRepository
@@ -24,6 +25,7 @@ data class EventEditor(val id: Long?, val input: EventInput)
 data class EventUiState(
     val events: List<Event> = emptyList(),
     val profiles: List<Profile> = emptyList(),
+    val filters: EventFilters = EventFilters(),
     val loading: Boolean = true,
     val loadFailed: Boolean = false,
     val needsProfile: Boolean = false,
@@ -32,7 +34,12 @@ data class EventUiState(
     val confirmingDelete: Boolean = false,
     val busy: Boolean = false,
     val actionFailed: Boolean = false
-)
+) {
+    val filteredEvents: List<Event>
+        get() = filters.applyTo(events)
+
+    fun resetFilters(): EventUiState = copy(filters = EventFilters())
+}
 
 class EventViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = EventRepository(application)
@@ -45,9 +52,36 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
             repository.events.combine(profileRepository.profiles) { events, profiles -> events to profiles }
                 .catch { mutableUiState.update { it.copy(loading = false, loadFailed = true) } }
                 .collect { (events, profiles) ->
-                    mutableUiState.update { it.copy(events = events, profiles = profiles, loading = false) }
+                    val availableIds = profiles.map { it.id }.toSet()
+                    mutableUiState.update { state ->
+                        state.copy(
+                            events = events,
+                            profiles = profiles,
+                            loading = false,
+                            filters = state.filters.copy(profileIds = state.filters.profileIds.intersect(availableIds))
+                        )
+                    }
                 }
         }
+    }
+
+    fun toggleFilterProfile(id: Long) {
+        mutableUiState.update { state ->
+            if (state.profiles.any { it.id == id }) state.copy(filters = state.filters.toggleProfile(id))
+            else state
+        }
+    }
+
+    fun showAllProfiles() {
+        mutableUiState.update { it.copy(filters = it.filters.copy(profileIds = emptySet())) }
+    }
+
+    fun filterByCategory(category: EventCategory?) {
+        mutableUiState.update { it.copy(filters = it.filters.copy(category = category)) }
+    }
+
+    fun resetFilters() {
+        mutableUiState.update { it.resetFilters() }
     }
 
     fun create(date: LocalDate) {

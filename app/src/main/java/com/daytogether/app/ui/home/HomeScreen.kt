@@ -36,10 +36,11 @@ fun HomeScreen(
     events: EventUiState,
     onCreate: (LocalDate) -> Unit,
     onEvent: (Event) -> Unit,
+    filterControls: @Composable () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val upcoming = events.events.filter {
+    val upcoming = events.filteredEvents.filter {
         !it.input.date.atTime(it.input.time).isBefore(state.now)
     }
     val locale = LocalConfiguration.current.locales[0]
@@ -59,6 +60,7 @@ fun HomeScreen(
         Button(onClick = { onCreate(state.now.toLocalDate()) }, enabled = !events.loading && !events.loadFailed) {
             Text(stringResource(R.string.event_add))
         }
+        filterControls()
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 stringResource(R.string.upcoming_events),
@@ -71,7 +73,10 @@ fun HomeScreen(
                 upcoming.isEmpty() -> InformationCard(
                     R.drawable.ic_calendar,
                     stringResource(R.string.no_events),
-                    stringResource(R.string.no_upcoming_events)
+                    stringResource(
+                        if (events.filters.isActive) R.string.event_no_filtered_upcoming
+                        else R.string.no_upcoming_events
+                    )
                 )
                 else -> upcoming.forEach { event -> EventCard(event) { onEvent(event) } }
             }

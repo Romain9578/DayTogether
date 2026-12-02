@@ -111,3 +111,29 @@ L’utilisateur a signalé que la fenêtre de suppression d’un profil associé
 **Vérification de la correction**  
 `.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. La correction de la fenêtre a été vérifiée par compilation et tests unitaires.
 
+## 2 décembre 2026 — Filtres des événements
+
+**Prompt (résumé)**  
+Ajouter une sélection multiple de profils et un filtre par catégorie, partagés entre l’accueil et le calendrier. Permettre de combiner les critères, de les réinitialiser et de filtrer les indicateurs du calendrier.
+
+**Réalisation**  
+Le ViewModel des événements conserve les filtres dans son StateFlow au niveau de l’activité. Les deux écrans utilisent la même liste filtrée tout en conservant leurs règles de date. Une sélection retient les événements des profils cochés et, si une catégorie est choisie, de cette catégorie. Le composant Material 3 partagé affiche les critères actifs, le bouton de réinitialisation et des libellés français et anglais. Les états vides distinguent les résultats filtrés. Le stockage Room et les données existantes sont inchangés.
+
+**Erreurs et vérifications**  
+Certaines écritures dans Android Studio ont dépassé le délai de réponse. Les fichiers concernés ont été vérifiés ou réécrits avant la compilation. `.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL`. Quatre nouveaux tests unitaires couvrent la sélection de plusieurs profils, le filtre par catégorie, les critères combinés et leur réinitialisation. La rotation et le rendu des filtres n’ont pas été vérifiés sur émulateur pendant cette séance.
+
+**Validation manuelle ultérieure sur émulateur Android**  
+L’utilisateur a confirmé la réussite des neuf vérifications suivantes.
+
+- Filtrage par profil.
+- Filtrage par catégorie.
+- Combinaison des deux critères.
+- Sélection simultanée de plusieurs profils.
+- Affichage correct en l’absence de résultat.
+- Réinitialisation des filtres.
+- Conservation des filtres entre l’accueil et le calendrier.
+- Conservation des filtres après rotation de l’écran.
+- Affichage correct des indicateurs de couleur du calendrier.
+
+**Vérification Gradle**  
+`assembleDebug` a réussi. `testDebugUnitTest` a été relancé avec `--rerun` pour exécuter les tests même si les résultats étaient à jour. Gradle a affiché `BUILD SUCCESSFUL` dans les deux cas.

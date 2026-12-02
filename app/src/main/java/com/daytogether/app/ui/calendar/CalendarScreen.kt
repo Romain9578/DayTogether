@@ -60,16 +60,18 @@ fun CalendarScreen(
     events: EventUiState,
     onCreate: (LocalDate) -> Unit,
     onEvent: (Event) -> Unit,
+    filterControls: @Composable () -> Unit,
     viewModel: CalendarViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val monthEvents = events.events.filter { YearMonth.from(it.input.date) == state.month }
+    val monthEvents = events.filteredEvents.filter { YearMonth.from(it.input.date) == state.month }
         .groupBy { it.input.date }
     val dayEvents = monthEvents[state.selectedDay].orEmpty()
     val locale = LocalConfiguration.current.locales[0]
     val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
 
     ScreenContent(stringResource(R.string.tab_calendar)) {
+        filterControls()
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
@@ -102,7 +104,10 @@ fun CalendarScreen(
             dayEvents.isEmpty() -> InformationCard(
                 R.drawable.ic_calendar,
                 state.selectedDay.format(dateFormatter),
-                stringResource(R.string.no_day_events)
+                stringResource(
+                    if (events.filters.isActive) R.string.event_no_filtered_day
+                    else R.string.no_day_events
+                )
             )
             else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(

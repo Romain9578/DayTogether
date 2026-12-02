@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import com.daytogether.app.R
 import com.daytogether.app.presentation.event.EventViewModel
 import com.daytogether.app.ui.event.EventDialogs
+import com.daytogether.app.ui.event.EventFilterControls
 import com.daytogether.app.ui.calendar.CalendarScreen
 import com.daytogether.app.ui.home.HomeScreen
 import com.daytogether.app.ui.profile.ProfileScreen
@@ -46,6 +47,16 @@ fun DayTogetherApp() {
     val entry by navController.currentBackStackEntryAsState()
     val eventViewModel: EventViewModel = viewModel()
     val events by eventViewModel.uiState.collectAsStateWithLifecycle()
+    val filters: @Composable () -> Unit = {
+        EventFilterControls(
+            state = events,
+            onProfileToggle = eventViewModel::toggleFilterProfile,
+            onAllProfiles = eventViewModel::showAllProfiles,
+            onCategory = eventViewModel::filterByCategory,
+            onReset = eventViewModel::resetFilters
+        )
+    }
+
     fun openTab(tab: Tab) {
         if (entry?.destination?.route != tab.route) {
             navController.navigate(tab.route) {
@@ -72,8 +83,8 @@ fun DayTogetherApp() {
         }
     ) { padding ->
         NavHost(navController, startDestination = Tab.Home.route, modifier = Modifier.padding(padding)) {
-            composable(Tab.Home.route) { HomeScreen(events, eventViewModel::create, eventViewModel::showDetails) }
-            composable(Tab.Calendar.route) { CalendarScreen(events, eventViewModel::create, eventViewModel::showDetails) }
+            composable(Tab.Home.route) { HomeScreen(events, eventViewModel::create, eventViewModel::showDetails, filters) }
+            composable(Tab.Calendar.route) { CalendarScreen(events, eventViewModel::create, eventViewModel::showDetails, filters) }
             composable(Tab.Profiles.route) { ProfileScreen() }
             composable(Tab.Settings.route) { SettingsScreen() }
         }
