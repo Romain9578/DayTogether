@@ -14,4 +14,25 @@
     <string name="no_profiles">No profiles</string>
     <string name="profiles_description">Your family profiles will appear here.</string>
     <string name="about_description">DayTogether is a family planner for keeping track of family events and tasks.</string>
+    <string name="profile_add">Add profile</string>
+    <string name="profile_edit">Edit</string>
+    <string name="profile_delete">Delete</string>
+    <string name="profile_delete_title">Delete profile?</string>
+    <string name="profile_delete_message">Delete the profile “%1$s”?</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_name_limit">Up to %1$d characters</string>
+    <string name="profile_color">Color</string>
+    <string name="profile_color_blue">Blue</string>
+    <string name="profile_color_lavender">Lavender</string>
+    <string name="profile_color_pink">Pink</string>
+    <string name="profile_color_peach">Peach</string>
+    <string name="profile_color_yellow">Yellow</string>
+    <string name="profile_color_green">Green</string>
+    <string name="profile_color_mint">Mint</string>
+    <string name="profile_color_slate">Slate blue</string>
+    <string name="profile_load_failed">Profiles unavailable</string>
+    <string name="profile_try_again_later">Try again later.</string>
+    <string name="profile_action_failed">Could not complete this action. Try again.</string>
 </resources>

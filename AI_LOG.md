@@ -51,3 +51,32 @@ L’utilisateur a testé DayTogether manuellement sur un émulateur Android. Les
 Le ViewModel modifiait le mois affiché sans mettre à jour le jour sélectionné. L’écran utilisait ces deux valeurs pour la grille et la carte de détail. Le ViewModel déduit désormais le mois de la date sélectionnée. Le changement de mois conserve le numéro du jour quand il existe et choisit le dernier jour du mois sinon. La restauration réconcilie les anciennes valeurs sauvegardées en conservant le mois précédemment affiché. Le design de l’écran est inchangé.
 
 Cinq tests unitaires couvrent le changement d’année dans les deux sens, février avec et sans année bissextile, la sélection d’un jour et la restauration d’un ancien état incohérent. `.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0.
+
+## 2 décembre 2026 — Persistance et gestion des profils
+
+**Prompt (résumé)**  
+Intégrer Room et créer la gestion des profils avec huit couleurs au minimum, des initiales, la modification et la suppression confirmée. Valider les noms, conserver les thèmes et traductions et vérifier la compilation et les tests.
+
+**Réalisation**  
+Ajout de Room 2.8.4 et de KSP 2.3.14 au catalogue Gradle. La base locale version 1 est ouverte via une instance unique, avec le schéma exporté sous `app/schemas/`. Le DAO expose la liste des profils au repository, et le ViewModel expose l’état de l’écran par StateFlow. L’écran propose huit couleurs pastel, des cartes avec initiales et la création, la modification et la suppression avec confirmation. Les noms vides sont refusés et la saisie est limitée à 30 caractères. Les libellés ont été ajoutés en français et en anglais.
+
+**Erreurs et corrections**  
+PowerShell a séparé l’argument Gradle qui filtrait le test instrumenté. La relance a transmis cet argument entre guillemets. La compilation du test a ensuite montré que RoomDatabase ne pouvait pas utiliser l’extension Kotlin `use` dans cette configuration. Le test ferme désormais explicitement la base dans un bloc `finally`.
+
+**Vérifications**  
+`.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL`. Les deux nouveaux tests unitaires couvrent la création, la modification, la suppression et les limites de nom. Le test instrumenté de réouverture de la base a compilé et l’APK de test a été assemblé. Gradle n’a détecté aucun appareil connecté pour l’exécuter.
+
+**Validation manuelle sur émulateur Android**  
+L’utilisateur a effectué les vérifications suivantes et a accepté les fonctionnalités testées.
+
+| Vérification | Résultat |
+| --- | --- |
+| Création de trois profils | Réussite |
+| Sélection des couleurs | Réussite |
+| Affichage des initiales | Réussite |
+| Modification de « Maman » en « MAMANTest » et changement du rose vers le vert | Réussite |
+| Suppression du profil « Famille » | Réussite |
+| Tentative de création avec un nom vide | Réussite, le bouton « Save » était désactivé |
+| Conservation des profils après arrêt et relance de l’application | Réussite |
+
+
