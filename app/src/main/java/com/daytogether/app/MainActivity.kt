@@ -1,6 +1,7 @@
 package com.daytogether.app
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -22,6 +23,9 @@ class MainActivity : ComponentActivity() {
         reminderEvent.value = if (savedInstanceState == null) reminderId(intent)
         else savedInstanceState.getLong("reminderEvent").takeIf { it > 0 }
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         setContent {
             DayTogetherTheme {
                 DayTogetherApp(reminderEvent) { id -> reminderEvent.compareAndSet(id, null) }

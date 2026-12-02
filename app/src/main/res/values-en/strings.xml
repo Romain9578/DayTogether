@@ -125,4 +125,13 @@
     <string name="holiday_unavailable">Public holidays are unavailable for this year.</string>
     <string name="holiday_retry">Retry</string>
     <string name="holiday_no_personal_events">No personal events on this day.</string>
+    <string name="calendar_back_today">Back to today</string>
+    <string name="calendar_day_events">Events for this day</string>
+    <string name="action_edit_item">Edit %1$s</string>
+    <string name="action_delete_item">Delete %1$s</string>
+    <string name="settings_about">About</string>
+    <plurals name="home_events_today">
+        <item quantity="one">%d event today</item>
+        <item quantity="other">%d events today</item>
+    </plurals>
 </resources>

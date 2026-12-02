@@ -60,6 +60,17 @@ class CalendarViewModelTest {
         assertCalendar(CalendarViewModel(savedState), "2027-03-28")
     }
 
+    @Test
+    fun returnsToTodayAndRestoresIt() {
+        val savedState = SavedStateHandle(mapOf("selectedDay" to LocalDate.now().minusMonths(2).toString()))
+        val viewModel = CalendarViewModel(savedState)
+
+        viewModel.goToToday()
+
+        assertCalendar(viewModel, LocalDate.now().toString())
+        assertCalendar(CalendarViewModel(savedState), LocalDate.now().toString())
+    }
+
     private fun calendarWithSelection(date: String): CalendarViewModel =
         CalendarViewModel(SavedStateHandle(mapOf("selectedDay" to date)))
 

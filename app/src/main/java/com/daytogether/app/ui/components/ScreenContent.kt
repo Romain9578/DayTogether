@@ -27,15 +27,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ScreenContent(title: String, content: @Composable ColumnScope.() -> Unit) {
+fun ScreenContent(
+    title: String,
+    bottomSpace: Dp = 0.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth()
-                .verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp + bottomSpace),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
                 title,
@@ -52,12 +58,12 @@ fun ScreenContent(title: String, content: @Composable ColumnScope.() -> Unit) {
 fun InformationCard(@DrawableRes icon: Int, title: String, description: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            Modifier.padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(

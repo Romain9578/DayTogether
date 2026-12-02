@@ -82,10 +82,9 @@ fun CalendarScreen(
     val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
 
     ScreenContent(stringResource(R.string.tab_calendar)) {
-        filterControls()
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -102,6 +101,9 @@ fun CalendarScreen(
                     IconButton(onClick = { viewModel.changeMonth(1) }) {
                         Icon(painterResource(R.drawable.ic_next), stringResource(R.string.next_month))
                     }
+                }
+                TextButton(onClick = viewModel::goToToday, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(stringResource(R.string.calendar_back_today))
                 }
                 MonthGrid(state.month, state.selectedDay, monthEvents, holidays, locale, dateFormatter, viewModel::selectDay)
             }
@@ -124,6 +126,12 @@ fun CalendarScreen(
         if (selectedHoliday != null) {
             InformationCard(R.drawable.ic_calendar, selectedHoliday, stringResource(R.string.holiday_legend))
         }
+        filterControls()
+        Text(
+            stringResource(R.string.calendar_day_events),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() }
+        )
         Button(onClick = { onCreate(state.selectedDay) }, enabled = !events.loading && !events.loadFailed) {
             Text(stringResource(R.string.event_add))
         }
@@ -198,10 +206,10 @@ private fun MonthGrid(
                         val label = if (holiday == null) eventLabel else
                             stringResource(R.string.holiday_day_label, eventLabel, holiday)
                         Surface(
-                            modifier = cell.clip(CircleShape)
+                            modifier = cell.clip(MaterialTheme.shapes.medium)
                                 .selectable(selected, role = Role.Button, onClick = { onSelectDay(date) })
                                 .semantics { contentDescription = label },
-                            shape = CircleShape,
+                            shape = MaterialTheme.shapes.medium,
                             color = when {
                                 selected -> MaterialTheme.colorScheme.primary
                                 date == today -> MaterialTheme.colorScheme.primaryContainer
@@ -212,6 +220,7 @@ private fun MonthGrid(
                                 Text(
                                     day.toString(),
                                     color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (date == today || selected) FontWeight.Bold else FontWeight.Normal
                                 )
                                 Row(

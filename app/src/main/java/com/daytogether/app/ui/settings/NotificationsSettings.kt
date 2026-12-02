@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -51,11 +52,11 @@ internal fun NotificationsSettings(viewModel: NotificationsViewModel = viewModel
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.reminder_settings), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.reminder_settings), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             Text(stringResource(if (state.notificationsAllowed) R.string.reminder_notifications_on else R.string.reminder_notifications_off))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -66,7 +67,7 @@ internal fun NotificationsSettings(viewModel: NotificationsViewModel = viewModel
                 )
                 if (showRationale) Text(stringResource(R.string.reminder_permission_rationale))
                 if (!permissionRequested || showRationale) {
-                    OutlinedButton(onClick = {
+                    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
                         permissionRequested = true
                         requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }) {

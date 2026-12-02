@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -16,12 +17,15 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -34,6 +38,7 @@ import com.daytogether.app.data.model.Checklist
 import com.daytogether.app.data.model.ChecklistItem
 import com.daytogether.app.presentation.checklist.ChecklistDialog
 import com.daytogether.app.presentation.checklist.ChecklistViewModel
+import com.daytogether.app.ui.components.EntryActions
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
 
@@ -51,7 +56,7 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
             state.loadFailed -> Text(stringResource(R.string.checklist_load_failed))
             selected == null -> {
                 Button(onClick = { viewModel.showDialog(ChecklistDialog.EditList(null, "", null)) }, enabled = enabled) {
-                    Text(stringResource(R.string.checklist_add))
+                    AddLabel(R.string.checklist_add)
                 }
                 if (state.lists.isEmpty()) {
                     InformationCard(
@@ -66,10 +71,10 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
                         onClick = { viewModel.select(checklist.id) },
                         enabled = enabled,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(checklist.title, style = MaterialTheme.typography.titleMedium)
                             ChecklistProgress(checklist, owner)
                         }
@@ -99,7 +104,7 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
                 Button(
                     onClick = { viewModel.showDialog(ChecklistDialog.EditItem(selected.id, null, "")) },
                     enabled = enabled
-                ) { Text(stringResource(R.string.checklist_item_add)) }
+                ) { AddLabel(R.string.checklist_item_add) }
                 if (selected.items.isEmpty()) Text(stringResource(R.string.checklist_no_items))
                 if (state.actionFailed && state.dialog == null) {
                     Text(stringResource(R.string.profile_action_failed), color = MaterialTheme.colorScheme.error)
@@ -124,8 +129,21 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
 private fun ChecklistProgress(checklist: Checklist, owner: String) {
     val completed = checklist.completedCount
     val remaining = checklist.remainingCount
-    Text(owner, style = MaterialTheme.typography.bodyMedium)
-    LinearProgressIndicator(progress = { checklist.progress }, modifier = Modifier.fillMaxWidth())
+    val locale = LocalConfiguration.current.locales[0]
+    val percent = java.text.NumberFormat.getPercentInstance(locale).format(checklist.progress.toDouble())
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(owner, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text(percent, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
+    LinearProgressIndicator(
+        progress = { checklist.progress },
+        modifier = Modifier.fillMaxWidth().height(8.dp),
+        trackColor = MaterialTheme.colorScheme.surfaceVariant
+    )
     Text(
         stringResource(
             R.string.checklist_progress,
@@ -147,14 +165,17 @@ private fun ChecklistItemCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(Modifier.padding(horizontal = 12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                Modifier.weight(1f).heightIn(min = 48.dp)
                     .toggleable(value = item.completed, enabled = enabled, role = Role.Checkbox) { onToggle() },
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(checked = item.completed, onCheckedChange = null, enabled = enabled)
@@ -164,10 +185,15 @@ private fun ChecklistItemCard(
                     textDecoration = if (item.completed) TextDecoration.LineThrough else TextDecoration.None
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onEdit, enabled = enabled) { Text(stringResource(R.string.profile_edit)) }
-                TextButton(onClick = onDelete, enabled = enabled) { Text(stringResource(R.string.profile_delete)) }
-            }
+            EntryActions(item.text, onEdit, onDelete, enabled)
         }
+    }
+}
+
+@Composable
+private fun AddLabel(label: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(stringResource(label))
     }
 }

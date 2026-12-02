@@ -21,6 +21,8 @@ class CalendarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMo
         updateSelectedDay(uiState.value.selectedDay.plusMonths(offset))
     }
 
+    fun goToToday() = updateSelectedDay(LocalDate.now())
+
     fun selectDay(day: LocalDate) {
         if (YearMonth.from(day) == uiState.value.month) {
             updateSelectedDay(day)

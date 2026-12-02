@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -38,6 +39,7 @@ import com.daytogether.app.data.model.EventInput
 import com.daytogether.app.data.model.EventReminder
 import com.daytogether.app.presentation.event.EventUiState
 import com.daytogether.app.presentation.event.EventViewModel
+import com.daytogether.app.ui.components.FormColumn
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -156,10 +158,7 @@ private fun EventEditorDialog(state: EventUiState, input: EventInput, viewModel:
                 Text(stringResource(if (state.editor?.id == null) R.string.event_add else R.string.event_edit))
             },
             text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                FormColumn {
                     OutlinedTextField(
                         input.title, { viewModel.changeInput(input.copy(title = it)) },
                         modifier = Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
@@ -197,7 +196,7 @@ private fun EventEditorDialog(state: EventUiState, input: EventInput, viewModel:
                 }
             },
             confirmButton = {
-                TextButton(onClick = viewModel::save, enabled = enabled && input.isValid && hasProfile) {
+                Button(onClick = viewModel::save, enabled = enabled && input.isValid && hasProfile) {
                     Text(stringResource(R.string.profile_save))
                 }
             },

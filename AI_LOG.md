@@ -237,3 +237,20 @@ La consultation en mode avion est validée. La persistance des jours fériés ap
 ### Vérification Gradle
 
 `.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.
+
+## Refonte de l’interface
+
+### Prompt (résumé)
+
+Harmoniser les cinq écrans, moderniser les formulaires et l’identité visuelle, améliorer la lisibilité en thème sombre et vérifier l’affichage en portrait et en paysage.
+
+### Réalisation
+
+Le thème Material 3 harmonise les surfaces, la typographie et les formes. L’icône adaptative représente un calendrier bleu avec un cœur. L’accueil affiche la date et les compteurs d’événements du jour et de tâches restantes. Il utilise un bouton flottant et des cartes aux couleurs des profils. Le calendrier conserve ses marqueurs et propose un retour à aujourd’hui. Les cartes des profils et checklists sont plus compactes. Les checklists affichent la progression en pourcentage. Les paramètres sont répartis en sections et les formulaires partagent un conteneur défilant qui tient compte du clavier. La navigation s’affiche en rail dans les fenêtres paysage suffisamment larges. Le schéma Room et les dépendances sont inchangés.
+
+### Vérifications
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL`, y compris pour le nouveau test de retour à aujourd’hui et de restauration de la date. Les huit paires de couleurs principales vérifiées par calcul ont des rapports de contraste compris entre 6,93:1 et 15,56:1.
+
+L’APK a été déployé sur l’émulateur API 37. La première capture a échoué après une déconnexion ADB. Les captures suivantes ont permis d’inspecter l’accueil, le calendrier, les paramètres et le formulaire d’événement en portrait sombre, ainsi que le calendrier et la navigation latérale en paysage sombre. Le défilement avec le clavier effectivement affiché n’a pas été confirmé.
+

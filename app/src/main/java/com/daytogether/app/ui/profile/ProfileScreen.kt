@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -37,7 +35,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +43,8 @@ import com.daytogether.app.R
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.presentation.profile.ProfileDraft
 import com.daytogether.app.presentation.profile.ProfileViewModel
+import com.daytogether.app.ui.components.EntryActions
+import com.daytogether.app.ui.components.FormColumn
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
 
@@ -156,30 +155,26 @@ private fun ProfileCard(profile: Profile, onEdit: () -> Unit, onDelete: () -> Un
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically
+        Row(
+            Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(44.dp).clearAndSetSemantics {},
+                shape = MaterialTheme.shapes.medium,
+                color = Color(profile.color),
+                contentColor = Color(0xFF17243A)
             ) {
-                Surface(
-                    modifier = Modifier.size(52.dp).clearAndSetSemantics {},
-                    shape = CircleShape,
-                    color = Color(profile.color),
-                    contentColor = Color(0xFF17243A)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(initials, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    }
+                Box(contentAlignment = Alignment.Center) {
+                    Text(initials, style = MaterialTheme.typography.titleMedium)
                 }
-                Text(profile.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onEdit) { Text(stringResource(R.string.profile_edit)) }
-                TextButton(onClick = onDelete) { Text(stringResource(R.string.profile_delete)) }
-            }
+            Text(profile.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            EntryActions(profile.name, onEdit, onDelete)
         }
     }
 }
@@ -198,10 +193,7 @@ private fun ProfileEditor(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (draft.id == null) R.string.profile_add else R.string.profile_edit)) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            FormColumn {
                 OutlinedTextField(
                     value = draft.name,
                     onValueChange = onNameChange,
@@ -250,7 +242,7 @@ private fun ProfileEditor(
             }
         },
         confirmButton = {
-            TextButton(onClick = onSave, enabled = draft.isValid && !busy) {
+            Button(onClick = onSave, enabled = draft.isValid && !busy) {
                 Text(stringResource(R.string.profile_save))
             }
         },

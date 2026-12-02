@@ -51,6 +51,14 @@ L’application prend en charge Android 8.0 (API 26) et versions ultérieures. L
 
 L’interface suit le thème clair ou sombre du système. Les chaînes françaises par défaut se trouvent dans `res/values/strings.xml` et les traductions anglaises dans `res/values-en/strings.xml`. Le ViewModel de l’écran Profils expose un `StateFlow` et passe par le repository pour accéder à Room. Les schémas des versions 1 à 5 de la base se trouvent dans `app/schemas/`.
 
+### Interface et navigation
+
+L’accueil présente la date, le nombre d’événements du jour et les tâches restantes dans les checklists. Le bouton flottant ajoute un événement. Les cartes reprennent la couleur du profil, et le calendrier propose un retour direct à aujourd’hui tout en conservant les marqueurs d’événements et de jours fériés.
+
+Les écrans Profils et Checklists utilisent des lignes plus compactes. Les checklists affichent la progression en pourcentage ainsi que les compteurs. Les paramètres sont organisés en sections Calendrier, Notifications et À propos. Les formulaires partagent des espacements et un défilement adaptés à la saisie.
+
+La barre de navigation reste en bas en portrait et se place sur le côté en paysage lorsque la fenêtre est suffisamment large. DayTogether utilise une icône de lanceur adaptative avec une variante monochrome.
+
 ## Structure de packages proposée
 
 Sous `app/src/main/java/com/daytogether/app/` :

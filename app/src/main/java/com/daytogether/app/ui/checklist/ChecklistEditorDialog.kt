@@ -1,12 +1,9 @@
 package com.daytogether.app.ui.checklist
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -21,8 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.daytogether.app.R
+import com.daytogether.app.ui.components.FormColumn
 import com.daytogether.app.presentation.checklist.ChecklistDialog
 import com.daytogether.app.presentation.checklist.ChecklistUiState
 import com.daytogether.app.presentation.checklist.ChecklistViewModel
@@ -50,10 +47,7 @@ internal fun ChecklistEditorDialog(
         onDismissRequest = { viewModel.showDialog(null) },
         title = { Text(stringResource(title)) },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            FormColumn {
                 when (dialog) {
                     is ChecklistDialog.EditList -> {
                         OutlinedTextField(
@@ -100,8 +94,14 @@ internal fun ChecklistEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::confirmDialog, enabled = enabled && valid) {
-                Text(stringResource(if (dialog is ChecklistDialog.DeleteList) R.string.profile_delete else R.string.profile_save))
+            if (dialog is ChecklistDialog.DeleteList) {
+                TextButton(onClick = viewModel::confirmDialog, enabled = enabled) {
+                    Text(stringResource(R.string.profile_delete), color = MaterialTheme.colorScheme.error)
+                }
+            } else {
+                Button(onClick = viewModel::confirmDialog, enabled = enabled && valid) {
+                    Text(stringResource(R.string.profile_save))
+                }
             }
         },
         dismissButton = {

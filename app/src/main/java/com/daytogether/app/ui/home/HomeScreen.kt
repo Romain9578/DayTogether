@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -13,10 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -27,14 +28,12 @@ import com.daytogether.app.ui.event.EventCard
 import com.daytogether.app.presentation.home.HomeViewModel
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
 fun HomeScreen(
     events: EventUiState,
-    onCreate: (LocalDate) -> Unit,
     onEvent: (Event) -> Unit,
     filterControls: @Composable () -> Unit,
     viewModel: HomeViewModel = viewModel()
@@ -43,22 +42,32 @@ fun HomeScreen(
     val upcoming = events.filteredEvents.filter {
         !it.input.date.atTime(it.input.time).isBefore(state.now)
     }
+    val today = state.now.toLocalDate()
+    val todaysEvents = events.events.count { it.input.date == today }
     val locale = LocalConfiguration.current.locales[0]
-    val date = state.now.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+    val weekday = today.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, locale)
+    val date = today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
 
-    ScreenContent(stringResource(R.string.app_name)) {
+    ScreenContent(stringResource(R.string.app_name), bottomSpace = 72.dp) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.primaryContainer
         ) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_calendar), contentDescription = null)
                 Text(stringResource(R.string.today), style = MaterialTheme.typography.labelLarge)
-                Text(date, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                Text(weekday.replaceFirstChar { it.titlecase(locale) }, style = MaterialTheme.typography.headlineLarge)
+                Text(date, style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!events.loading && !events.loadFailed) {
+                        SummaryBadge(pluralStringResource(R.plurals.home_events_today, todaysEvents, todaysEvents))
+                    }
+                    state.remainingTasks?.let { count ->
+                        SummaryBadge(pluralStringResource(R.plurals.checklist_remaining, count, count))
+                    }
+                }
             }
-        }
-        Button(onClick = { onCreate(state.now.toLocalDate()) }, enabled = !events.loading && !events.loadFailed) {
-            Text(stringResource(R.string.event_add))
         }
         filterControls()
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,5 +90,12 @@ fun HomeScreen(
                 else -> upcoming.forEach { event -> EventCard(event) { onEvent(event) } }
             }
         }
+    }
+}
+
+@Composable
+private fun SummaryBadge(label: String) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+        Text(label, Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
     }
 }

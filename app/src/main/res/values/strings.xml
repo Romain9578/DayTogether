@@ -125,4 +125,13 @@
     <string name="holiday_unavailable">Jours fériés indisponibles pour cette année.</string>
     <string name="holiday_retry">Réessayer</string>
     <string name="holiday_no_personal_events">Aucun événement personnel pour cette journée.</string>
+    <string name="calendar_back_today">Revenir à aujourd’hui</string>
+    <string name="calendar_day_events">Événements du jour</string>
+    <string name="action_edit_item">Modifier %1$s</string>
+    <string name="action_delete_item">Supprimer %1$s</string>
+    <string name="settings_about">À propos</string>
+    <plurals name="home_events_today">
+        <item quantity="one">%d événement aujourd’hui</item>
+        <item quantity="other">%d événements aujourd’hui</item>
+    </plurals>
 </resources>
