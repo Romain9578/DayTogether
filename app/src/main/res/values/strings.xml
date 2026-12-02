@@ -35,4 +35,33 @@
     <string name="profile_load_failed">Profils indisponibles</string>
     <string name="profile_try_again_later">Réessayez plus tard.</string>
     <string name="profile_action_failed">Impossible de terminer cette action. Réessayez.</string>
+    <string name="event_add">Ajouter un événement</string>
+    <string name="event_edit">Modifier l’événement</string>
+    <string name="event_title">Titre</string>
+    <string name="event_description">Description (facultative)</string>
+    <string name="event_date_value">Date · %1$s</string>
+    <string name="event_time_value">Heure · %1$s</string>
+    <string name="event_time">Choisir l’heure</string>
+    <string name="event_date_time">%1$s à %2$s</string>
+    <string name="event_choose">Valider</string>
+    <string name="event_choose_profile">Choisir un profil</string>
+    <string name="event_profile_value">Profil · %1$s</string>
+    <string name="event_category_value">Catégorie · %1$s</string>
+    <string name="event_work">Travail</string>
+    <string name="event_studies">Études</string>
+    <string name="event_health">Santé</string>
+    <string name="event_family">Famille</string>
+    <string name="event_leisure">Loisirs</string>
+    <string name="event_other">Autre</string>
+    <string name="event_profile_required">Créez un profil avant d’ajouter un événement.</string>
+    <string name="event_delete_title">Supprimer l’événement ?</string>
+    <string name="event_delete_message">Supprimer « %1$s » ?</string>
+    <string name="event_loading">Chargement des événements…</string>
+    <string name="event_load_failed">Impossible de charger les événements.</string>
+    <string name="profile_delete_blocked_title">Suppression impossible</string>
+    <string name="profile_delete_blocked">Le profil « %1$s » est associé à des événements. Réattribuez ou supprimez ces événements avant de supprimer le profil.</string>
+    <plurals name="event_day_label">
+        <item quantity="one">%1$s, %2$d événement</item>
+        <item quantity="other">%1$s, %2$d événements</item>
+    </plurals>
 </resources>

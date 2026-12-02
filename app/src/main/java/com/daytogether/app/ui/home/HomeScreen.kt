@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,17 +21,29 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.daytogether.app.R
+import com.daytogether.app.data.model.Event
+import com.daytogether.app.presentation.event.EventUiState
+import com.daytogether.app.ui.event.EventCard
 import com.daytogether.app.presentation.home.HomeViewModel
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    events: EventUiState,
+    onCreate: (LocalDate) -> Unit,
+    onEvent: (Event) -> Unit,
+    viewModel: HomeViewModel = viewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val upcoming = events.events.filter {
+        !it.input.date.atTime(it.input.time).isBefore(state.now)
+    }
     val locale = LocalConfiguration.current.locales[0]
-    val date = state.today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+    val date = state.now.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
 
     ScreenContent(stringResource(R.string.app_name)) {
         Surface(
@@ -43,17 +56,25 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
                 Text(date, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             }
         }
+        Button(onClick = { onCreate(state.now.toLocalDate()) }, enabled = !events.loading && !events.loadFailed) {
+            Text(stringResource(R.string.event_add))
+        }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 stringResource(R.string.upcoming_events),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() }
             )
-            InformationCard(
-                R.drawable.ic_calendar,
-                stringResource(R.string.no_events),
-                stringResource(R.string.no_upcoming_events)
-            )
+            when {
+                events.loading -> Text(stringResource(R.string.event_loading))
+                events.loadFailed -> Text(stringResource(R.string.event_load_failed))
+                upcoming.isEmpty() -> InformationCard(
+                    R.drawable.ic_calendar,
+                    stringResource(R.string.no_events),
+                    stringResource(R.string.no_upcoming_events)
+                )
+                else -> upcoming.forEach { event -> EventCard(event) { onEvent(event) } }
+            }
         }
     }
 }

@@ -15,6 +15,8 @@ class ProfileRepository(private val dao: ProfileDao) {
         entities.map { Profile(it.id, it.name, it.color) }
     }
 
+    val profileIdsWithEvents: Flow<Set<Long>> = dao.observeProfileIdsWithEvents().map { it.toSet() }
+
     suspend fun save(id: Long?, name: String, color: Int) {
         val normalizedName = name.trim()
         require(normalizedName.isNotEmpty() && normalizedName.length <= Profile.MAX_NAME_LENGTH)
@@ -25,5 +27,5 @@ class ProfileRepository(private val dao: ProfileDao) {
         }
     }
 
-    suspend fun delete(id: Long) = dao.delete(id)
+    suspend fun delete(id: Long): Boolean = dao.delete(id) == 1
 }

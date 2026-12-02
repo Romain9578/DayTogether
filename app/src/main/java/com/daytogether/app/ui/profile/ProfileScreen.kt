@@ -108,6 +108,20 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
     }
 
     state.pendingDeletion?.let { profile ->
+        if (state.deletionBlocked) {
+            AlertDialog(
+                onDismissRequest = viewModel::dismissDialog,
+                title = { Text(stringResource(R.string.profile_delete_blocked_title)) },
+                text = { Text(stringResource(R.string.profile_delete_blocked, profile.name)) },
+                confirmButton = {
+                    TextButton(onClick = viewModel::dismissDialog, enabled = !state.busy) {
+                        Text(stringResource(android.R.string.ok))
+                    }
+                }
+            )
+            return@let
+        }
+
         AlertDialog(
             onDismissRequest = viewModel::dismissDialog,
             title = { Text(stringResource(R.string.profile_delete_title)) },

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -20,11 +21,13 @@ data class ProfileDraft(val id: Long?, val name: String, val color: Int) {
 
 data class ProfileUiState(
     val profiles: List<Profile> = emptyList(),
+    val profileIdsWithEvents: Set<Long> = emptySet(),
     val loading: Boolean = true,
     val loadFailed: Boolean = false,
     val draft: ProfileDraft? = null,
     val pendingDeletion: Profile? = null,
     val busy: Boolean = false,
+    val deletionBlocked: Boolean = false,
     val actionFailed: Boolean = false
 )
 
@@ -35,10 +38,19 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         viewModelScope.launch {
-            repository.profiles
+            repository.profiles.combine(repository.profileIdsWithEvents) { profiles, linkedIds ->
+                profiles to linkedIds
+            }
                 .catch { mutableUiState.update { it.copy(loading = false, loadFailed = true) } }
-                .collect { profiles ->
-                    mutableUiState.update { it.copy(profiles = profiles, loading = false) }
+                .collect { (profiles, linkedIds) ->
+                    mutableUiState.update { state ->
+                        state.copy(
+                            profiles = profiles,
+                            profileIdsWithEvents = linkedIds,
+                            loading = false,
+                            deletionBlocked = state.deletionBlocked || state.pendingDeletion?.id in linkedIds
+                        )
+                    }
                 }
         }
     }
@@ -61,32 +73,46 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     fun requestDeletion(profile: Profile) {
         if (uiState.value.busy) return
-        mutableUiState.update { it.copy(pendingDeletion = profile, actionFailed = false) }
+        mutableUiState.update {
+            it.copy(
+                pendingDeletion = profile,
+                deletionBlocked = profile.id in it.profileIdsWithEvents,
+                actionFailed = false
+            )
+        }
     }
 
     fun dismissDialog() {
         if (uiState.value.busy) return
-        mutableUiState.update { it.copy(draft = null, pendingDeletion = null, actionFailed = false) }
+        mutableUiState.update { it.copy(draft = null, pendingDeletion = null, deletionBlocked = false, actionFailed = false) }
     }
 
     fun save() {
         val draft = uiState.value.draft ?: return
         if (!draft.isValid) return
-        runAction { repository.save(draft.id, draft.name, draft.color) }
+        runAction {
+            repository.save(draft.id, draft.name, draft.color)
+            true
+        }
     }
 
     fun confirmDeletion() {
-        val profile = uiState.value.pendingDeletion ?: return
+        val state = uiState.value
+        if (state.deletionBlocked) return
+        val profile = state.pendingDeletion ?: return
         runAction { repository.delete(profile.id) }
     }
 
-    private fun runAction(action: suspend () -> Unit) {
+    private fun runAction(action: suspend () -> Boolean) {
         if (uiState.value.busy) return
         mutableUiState.update { it.copy(busy = true, actionFailed = false) }
         viewModelScope.launch {
             try {
-                action()
-                mutableUiState.update { it.copy(busy = false, draft = null, pendingDeletion = null) }
+                if (action()) {
+                    mutableUiState.update { it.copy(busy = false, draft = null, pendingDeletion = null) }
+                } else {
+                    mutableUiState.update { it.copy(busy = false, deletionBlocked = true) }
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

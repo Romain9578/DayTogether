@@ -1,5 +1,7 @@
 package com.daytogether.app.ui.calendar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,10 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -23,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.daytogether.app.R
+import com.daytogether.app.data.model.Event
+import com.daytogether.app.presentation.event.EventUiState
+import com.daytogether.app.ui.event.EventCard
 import com.daytogether.app.presentation.calendar.CalendarViewModel
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
@@ -48,8 +56,16 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
-fun CalendarScreen(viewModel: CalendarViewModel = viewModel()) {
+fun CalendarScreen(
+    events: EventUiState,
+    onCreate: (LocalDate) -> Unit,
+    onEvent: (Event) -> Unit,
+    viewModel: CalendarViewModel = viewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val monthEvents = events.events.filter { YearMonth.from(it.input.date) == state.month }
+        .groupBy { it.input.date }
+    val dayEvents = monthEvents[state.selectedDay].orEmpty()
     val locale = LocalConfiguration.current.locales[0]
     val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
 
@@ -74,14 +90,29 @@ fun CalendarScreen(viewModel: CalendarViewModel = viewModel()) {
                         Icon(painterResource(R.drawable.ic_next), stringResource(R.string.next_month))
                     }
                 }
-                MonthGrid(state.month, state.selectedDay, locale, dateFormatter, viewModel::selectDay)
+                MonthGrid(state.month, state.selectedDay, monthEvents, locale, dateFormatter, viewModel::selectDay)
             }
         }
-        InformationCard(
-            R.drawable.ic_calendar,
-            state.selectedDay.format(dateFormatter),
-            stringResource(R.string.no_day_events)
-        )
+        Button(onClick = { onCreate(state.selectedDay) }, enabled = !events.loading && !events.loadFailed) {
+            Text(stringResource(R.string.event_add))
+        }
+        when {
+            events.loading -> Text(stringResource(R.string.event_loading))
+            events.loadFailed -> Text(stringResource(R.string.event_load_failed))
+            dayEvents.isEmpty() -> InformationCard(
+                R.drawable.ic_calendar,
+                state.selectedDay.format(dateFormatter),
+                stringResource(R.string.no_day_events)
+            )
+            else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    state.selectedDay.format(dateFormatter),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() }
+                )
+                dayEvents.forEach { event -> EventCard(event) { onEvent(event) } }
+            }
+        }
     }
 }
 
@@ -89,6 +120,7 @@ fun CalendarScreen(viewModel: CalendarViewModel = viewModel()) {
 private fun MonthGrid(
     month: YearMonth,
     selectedDay: LocalDate,
+    monthEvents: Map<LocalDate, List<Event>>,
     locale: Locale,
     dateFormatter: DateTimeFormatter,
     onSelectDay: (LocalDate) -> Unit
@@ -119,7 +151,11 @@ private fun MonthGrid(
                     if (day in 1..month.lengthOfMonth()) {
                         val date = month.atDay(day)
                         val selected = date == selectedDay
-                        val label = date.format(dateFormatter)
+                        val events = monthEvents[date].orEmpty()
+                        val dateLabel = date.format(dateFormatter)
+                        val label = if (events.isEmpty()) dateLabel else {
+                            androidx.compose.ui.res.pluralStringResource(R.plurals.event_day_label, events.size, dateLabel, events.size)
+                        }
                         Surface(
                             modifier = cell.clip(CircleShape)
                                 .selectable(selected, role = Role.Button, onClick = { onSelectDay(date) })
@@ -131,12 +167,21 @@ private fun MonthGrid(
                                 else -> MaterialTheme.colorScheme.surface
                             }
                         ) {
-                            Box(Modifier.padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                            Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Text(
                                     day.toString(),
                                     color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (date == today || selected) FontWeight.Bold else FontWeight.Normal
                                 )
+                                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    events.map { it.profile.color }.distinct().take(3).forEach { color ->
+                                        Box(
+                                            Modifier.size(7.dp)
+                                                .background(Color(color), CircleShape)
+                                                .border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
+                                        )
+                                    }
+                                }
                             }
                         }
                     } else {

@@ -14,12 +14,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.daytogether.app.R
+import com.daytogether.app.presentation.event.EventViewModel
+import com.daytogether.app.ui.event.EventDialogs
 import com.daytogether.app.ui.calendar.CalendarScreen
 import com.daytogether.app.ui.home.HomeScreen
 import com.daytogether.app.ui.profile.ProfileScreen
@@ -40,6 +44,18 @@ private enum class Tab(
 fun DayTogetherApp() {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
+    val eventViewModel: EventViewModel = viewModel()
+    val events by eventViewModel.uiState.collectAsStateWithLifecycle()
+    fun openTab(tab: Tab) {
+        if (entry?.destination?.route != tab.route) {
+            navController.navigate(tab.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -47,17 +63,7 @@ fun DayTogetherApp() {
                     val selected = entry?.destination?.route == tab.route
                     NavigationBarItem(
                         selected = selected,
-                        onClick = {
-                            if (!selected) {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
+                        onClick = { openTab(tab) },
                         icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                         label = { Text(stringResource(tab.label), maxLines = 1) }
                     )
@@ -66,10 +72,11 @@ fun DayTogetherApp() {
         }
     ) { padding ->
         NavHost(navController, startDestination = Tab.Home.route, modifier = Modifier.padding(padding)) {
-            composable(Tab.Home.route) { HomeScreen() }
-            composable(Tab.Calendar.route) { CalendarScreen() }
+            composable(Tab.Home.route) { HomeScreen(events, eventViewModel::create, eventViewModel::showDetails) }
+            composable(Tab.Calendar.route) { CalendarScreen(events, eventViewModel::create, eventViewModel::showDetails) }
             composable(Tab.Profiles.route) { ProfileScreen() }
             composable(Tab.Settings.route) { SettingsScreen() }
         }
     }
+    EventDialogs(events, eventViewModel) { openTab(Tab.Profiles) }
 }

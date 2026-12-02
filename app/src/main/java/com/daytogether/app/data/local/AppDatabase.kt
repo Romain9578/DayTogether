@@ -1,13 +1,19 @@
 package com.daytogether.app.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [ProfileEntity::class], version = 1)
+@Database(
+    entities = [ProfileEntity::class, EventEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
+    abstract fun eventDao(): EventDao
 
     companion object {
         @Volatile

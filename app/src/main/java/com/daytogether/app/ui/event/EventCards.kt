@@ -1,0 +1,71 @@
+package com.daytogether.app.ui.event
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.daytogether.app.R
+import com.daytogether.app.data.model.Event
+import com.daytogether.app.data.model.EventCategory
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+internal val EventCategory.label: Int
+    get() = when (this) {
+        EventCategory.Work -> R.string.event_work
+        EventCategory.Studies -> R.string.event_studies
+        EventCategory.Health -> R.string.event_health
+        EventCategory.Family -> R.string.event_family
+        EventCategory.Leisure -> R.string.event_leisure
+        EventCategory.Other -> R.string.event_other
+    }
+
+@Composable
+fun EventCard(event: Event, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(event.input.title, style = MaterialTheme.typography.titleMedium)
+            EventMetadata(event)
+        }
+    }
+}
+
+@Composable
+internal fun EventMetadata(event: Event) {
+    val locale = LocalConfiguration.current.locales[0]
+    val date = event.input.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+    val time = event.input.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+    Text(
+        stringResource(R.string.event_date_time, date, time),
+        style = MaterialTheme.typography.bodyMedium
+    )
+    Text(stringResource(event.input.category.label), style = MaterialTheme.typography.bodyMedium)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Surface(modifier = Modifier.size(12.dp), color = Color(event.profile.color), shape = CircleShape) {}
+        Text(event.profile.name, style = MaterialTheme.typography.bodyMedium)
+    }
+}

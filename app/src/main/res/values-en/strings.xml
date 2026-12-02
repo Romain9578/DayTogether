@@ -35,4 +35,33 @@
     <string name="profile_load_failed">Profiles unavailable</string>
     <string name="profile_try_again_later">Try again later.</string>
     <string name="profile_action_failed">Could not complete this action. Try again.</string>
+    <string name="event_add">Add event</string>
+    <string name="event_edit">Edit event</string>
+    <string name="event_title">Title</string>
+    <string name="event_description">Description (optional)</string>
+    <string name="event_date_value">Date · %1$s</string>
+    <string name="event_time_value">Time · %1$s</string>
+    <string name="event_time">Choose a time</string>
+    <string name="event_date_time">%1$s at %2$s</string>
+    <string name="event_choose">Confirm</string>
+    <string name="event_choose_profile">Choose a profile</string>
+    <string name="event_profile_value">Profile · %1$s</string>
+    <string name="event_category_value">Category · %1$s</string>
+    <string name="event_work">Work</string>
+    <string name="event_studies">Studies</string>
+    <string name="event_health">Health</string>
+    <string name="event_family">Family</string>
+    <string name="event_leisure">Leisure</string>
+    <string name="event_other">Other</string>
+    <string name="event_profile_required">Create a profile before adding an event.</string>
+    <string name="event_delete_title">Delete event?</string>
+    <string name="event_delete_message">Delete “%1$s”?</string>
+    <string name="event_loading">Loading events…</string>
+    <string name="event_load_failed">Could not load events.</string>
+    <string name="profile_delete_blocked_title">Profile cannot be deleted</string>
+    <string name="profile_delete_blocked">“%1$s” is linked to events. Reassign or delete those events before deleting the profile.</string>
+    <plurals name="event_day_label">
+        <item quantity="one">%1$s, %2$d event</item>
+        <item quantity="other">%1$s, %2$d events</item>
+    </plurals>
 </resources>

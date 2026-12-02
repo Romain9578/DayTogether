@@ -79,4 +79,35 @@ L’utilisateur a effectué les vérifications suivantes et a accepté les fonct
 | Tentative de création avec un nom vide | Réussite, le bouton « Save » était désactivé |
 | Conservation des profils après arrêt et relance de l’application | Réussite |
 
+## 2 décembre 2026 — Gestion des événements
+
+**Prompt (résumé)**  
+Ajouter les événements dans Room en conservant les profils existants. Permettre leur création, leur consultation, leur modification et leur suppression. Afficher les événements à venir dans l’accueil et les événements du jour dans le calendrier, avec les couleurs des profils.
+
+**Réalisation**  
+Room passe à la version 2 avec une migration automatique depuis la version 1. Les schémas des deux versions sont exportés. Chaque événement référence un profil par une clé étrangère avec suppression restreinte. La suppression d’un profil lié affiche un message explicatif. Le formulaire utilise les sélecteurs Material 3 de date et d’heure et vérifie le titre et le profil. Le calendrier conserve sa logique de sélection et affiche jusqu’à trois couleurs distinctes par jour. Depuis le calendrier, la date sélectionnée est proposée à la création. Les libellés sont disponibles en français et en anglais.
+
+**Erreur et correction**  
+La première compilation a signalé que la propriété de validation de la saisie manuelle de l’heure n’était pas disponible dans la version de Material 3 utilisée par le projet. Le formulaire utilise le sélecteur Material 3 à cadran.
+
+**Vérifications**  
+`assembleDebug` et `testDebugUnitTest` ont réussi. Deux nouveaux tests unitaires couvrent la validation du titre et du profil, puis la création, la modification et la suppression. Le test instrumenté couvre la migration d’une base version 1, la conservation d’un profil, la persistance et l’ordre des événements ainsi que la protection du profil associé. `assembleDebugAndroidTest` a réussi. Le test instrumenté n’a pas pu être exécuté. Gradle n’a détecté aucun appareil connecté et l’émulateur démarré ensuite n’était plus joignable lors de l’installation.
+
+**Validation manuelle sur émulateur**  
+L’utilisateur a confirmé la réussite des huit vérifications suivantes.
+
+- Conservation des anciens profils après la migration Room.
+- Création, modification et suppression des événements.
+- Sélection de la date, de l’heure, du profil et de la catégorie.
+- Affichage des événements sur l’accueil et dans le calendrier.
+- Affichage des indicateurs de couleur.
+- Conservation des événements après redémarrage.
+- Refus de la création d’un événement sans titre.
+- Blocage de la suppression d’un profil associé à un événement.
+
+**Défaut ergonomique et correction**  
+L’utilisateur a signalé que la fenêtre de suppression d’un profil associé conservait un bouton rouge « Delete » sans action possible. L’écran observe désormais les associations et présente directement le motif du blocage avec un seul bouton « OK ». La requête de suppression protégée et la clé étrangère Room continuent d’empêcher la suppression d’un profil utilisé, même si une association apparaît au dernier moment.
+
+**Vérification de la correction**  
+`.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. La correction de la fenêtre a été vérifiée par compilation et tests unitaires.
 

@@ -5,6 +5,7 @@ import com.daytogether.app.data.local.ProfileEntity
 import com.daytogether.app.data.model.Profile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -43,6 +44,7 @@ class ProfileRepositoryTest {
     private class TestProfileDao : ProfileDao {
         private val profiles = MutableStateFlow<List<ProfileEntity>>(emptyList())
         override fun observeAll() = profiles
+        override fun observeProfileIdsWithEvents() = flowOf(emptyList<Long>())
 
         override suspend fun insert(profile: ProfileEntity) {
             profiles.update { it + profile.copy(id = 1) }
@@ -52,8 +54,10 @@ class ProfileRepositoryTest {
             profiles.update { list -> list.map { if (it.id == profile.id) profile else it } }
         }
 
-        override suspend fun delete(id: Long) {
+        override suspend fun delete(id: Long): Int {
+            val previousSize = profiles.value.size
             profiles.update { list -> list.filterNot { it.id == id } }
+            return previousSize - profiles.value.size
         }
     }
 }
