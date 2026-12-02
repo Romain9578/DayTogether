@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">DayTogether</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_calendar">Calendrier</string>
+    <string name="tab_profiles">Profils</string>
+    <string name="tab_settings">Paramètres</string>
+    <string name="today">Aujourd’hui</string>
+    <string name="upcoming_events">Événements à venir</string>
+    <string name="no_events">Aucun événement</string>
+    <string name="no_upcoming_events">Votre agenda est vide pour le moment.</string>
+    <string name="no_day_events">Aucun événement pour cette journée.</string>
+    <string name="previous_month">Mois précédent</string>
+    <string name="next_month">Mois suivant</string>
+    <string name="no_profiles">Aucun profil</string>
+    <string name="profiles_description">Les profils de votre famille apparaîtront ici.</string>
+    <string name="about_description">DayTogether est un agenda familial pour organiser les événements et les tâches de la famille.</string>
 </resources>

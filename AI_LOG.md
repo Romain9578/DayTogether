@@ -1,0 +1,53 @@
+# Journal de développement assisté par IA
+
+Consigner chaque séance avec sa date, le prompt ou son résumé fidèle, les constats, les décisions techniques, les erreurs, les corrections et les vérifications effectuées. Retirer les données sensibles des extraits de prompts et de commandes.
+
+## 2 décembre 2026 — Initialisation du projet
+
+**Outil et modèle**  
+Codex dans Android Studio, via les outils MCP de l’IDE. Modèle de la famille GPT-6. La variante exacte du modèle n’était pas exposée dans la session.
+
+**Prompt (résumé)**  
+Analyser le projet Android et ses dépendances, préparer les instructions permanentes, le journal et le README, compléter le fichier d’exclusions Git et proposer une structure MVVM. Vérifier la compilation debug sans développer de fonctionnalités métier ni modifier les dépendances sans nécessité. Ne consulter aucun fichier sensible et ne réaliser aucun commit ni push.
+
+**Constats**  
+Le module `:app` contient une activité avec un écran Compose de démarrage, un thème Material 3 et des exemples de tests. Les versions sont centralisées dans le catalogue Gradle. Il déclare AGP 9.5.3, le plugin Compose de Kotlin 2.2.10 et la BOM Compose 2026.02.01. Le SDK minimum est 26. Les SDK de compilation et cible sont 37. Lifecycle Runtime KTX est déclaré, mais Room ne l’est pas et les sources principales ne contiennent encore ni ViewModel ni repository.
+
+**Décisions**  
+Proposer des packages distincts pour les écrans, les ViewModels et les données, puis les créer au fil du développement. Prévoir des ressources Android françaises par défaut et une variante anglaise. Conserver la configuration Gradle existante.
+
+**Vérification, erreurs et corrections**  
+`gradlew.bat assembleDebug` a réussi avec Gradle 9.6.0 et un code de sortie de 0. Aucune erreur de compilation ni correction Gradle pendant cette séance.
+
+## 2 décembre 2026 — Interface et navigation
+
+**Outil et modèle**  
+Codex dans Android Studio, via les outils MCP de l’IDE. Modèle de la famille GPT-6, variante exacte non exposée.
+
+**Prompt (résumé)**  
+Compléter les informations de la première séance, puis créer une interface Compose et Material 3 avec une navigation inférieure à quatre onglets, un calendrier interactif, des thèmes clair et sombre et des ressources Android pour les textes. Respecter MVVM et vérifier la compilation sans ajouter de données fictives, de stockage Room ni de fonctions métier.
+
+**Décisions**  
+Créer un fichier par écran, utiliser Navigation Compose 2.9.8 et ajouter les intégrations Compose de Lifecycle et ViewModel. Les ViewModels exposent la date de l’accueil et l’état du calendrier via StateFlow. Le calendrier conserve le mois et le jour sélectionné via SavedStateHandle. Les écrans Profils et Paramètres ont un contenu statique. Les textes sont en français par défaut et traduits en anglais. Le thème suit le réglage système.
+
+**Erreurs et corrections**  
+Les inspections de l’IDE ont signalé des références indisponibles pendant l’ajout des sources, ressources et dépendances. La compilation Gradle complète a résolu ces références et a signalé un avertissement Kotlin sur la cible des annotations des identifiants de ressources de la barre d’onglets. Ajout de cibles explicites pour les deux annotations.
+
+**Vérification**  
+`gradlew.bat assembleDebug` a réussi avant et après la correction des annotations, avec un code de sortie de 0. La vérification a porté sur la compilation. Aucun essai visuel sur un appareil ou un émulateur pendant cette séance.
+
+## 2 décembre 2026 — Correction de la déclaration de package
+
+L’utilisateur a détecté 12 erreurs de syntaxe à la ligne 1 de `MainActivity.kt` lors de sa vérification manuelle avec `.\gradlew.bat assembleDebug --console=plain`.
+
+La ligne contenait `.\gradlew.bat assembleDebugpackage com.daytogether.app`. Le texte de la commande Gradle était collé devant `package`, ce qui rendait la déclaration Kotlin invalide et déclenchait des diagnostics sur les déclarations et les imports. La première ligne a été rétablie à `package com.daytogether.app`.
+
+La relance de `.\gradlew.bat assembleDebug --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. Une seconde vérification a forcé l’exécution de `:app:compileDebugKotlin` et a également affiché `BUILD SUCCESSFUL`.
+
+## 2 décembre 2026 — Synchronisation de la sélection du calendrier
+
+L’utilisateur a testé DayTogether manuellement sur un émulateur Android. Les quatre écrans s’affichaient correctement et la navigation fonctionnait. Il a constaté que le calendrier pouvait afficher décembre 2026 alors que la date sélectionnée indiquait le 20 janvier 2027.
+
+Le ViewModel modifiait le mois affiché sans mettre à jour le jour sélectionné. L’écran utilisait ces deux valeurs pour la grille et la carte de détail. Le ViewModel déduit désormais le mois de la date sélectionnée. Le changement de mois conserve le numéro du jour quand il existe et choisit le dernier jour du mois sinon. La restauration réconcilie les anciennes valeurs sauvegardées en conservant le mois précédemment affiché. Le design de l’écran est inchangé.
+
+Cinq tests unitaires couvrent le changement d’année dans les deux sens, février avec et sans année bissextile, la sélection d’un jour et la restauration d’un ancien état incohérent. `.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0.

@@ -1,0 +1,75 @@
+package com.daytogether.app.ui
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.daytogether.app.R
+import com.daytogether.app.ui.calendar.CalendarScreen
+import com.daytogether.app.ui.home.HomeScreen
+import com.daytogether.app.ui.profile.ProfileScreen
+import com.daytogether.app.ui.settings.SettingsScreen
+
+private enum class Tab(
+    val route: String,
+    @param:StringRes val label: Int,
+    @param:DrawableRes val icon: Int
+) {
+    Home("home", R.string.tab_home, R.drawable.ic_home),
+    Calendar("calendar", R.string.tab_calendar, R.drawable.ic_calendar),
+    Profiles("profiles", R.string.tab_profiles, R.drawable.ic_profiles),
+    Settings("settings", R.string.tab_settings, R.drawable.ic_settings)
+}
+
+@Composable
+fun DayTogetherApp() {
+    val navController = rememberNavController()
+    val entry by navController.currentBackStackEntryAsState()
+    Scaffold(
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                Tab.entries.forEach { tab ->
+                    val selected = entry?.destination?.route == tab.route
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = {
+                            if (!selected) {
+                                navController.navigate(tab.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        },
+                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                        label = { Text(stringResource(tab.label), maxLines = 1) }
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        NavHost(navController, startDestination = Tab.Home.route, modifier = Modifier.padding(padding)) {
+            composable(Tab.Home.route) { HomeScreen() }
+            composable(Tab.Calendar.route) { CalendarScreen() }
+            composable(Tab.Profiles.route) { ProfileScreen() }
+            composable(Tab.Settings.route) { SettingsScreen() }
+        }
+    }
+}

@@ -1,15 +1,33 @@
+# Android Studio et fichiers locaux
+/.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
 local.properties
+.DS_Store
+Thumbs.db
+/captures/
+
+# Gradle et sorties de compilation
+.gradle/
+.kotlin/
+build/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Secrets et signature
+.env
+.env.*
+!.env.example
+secrets.properties
+keystore.properties
+key.properties
+signing.properties
+google-services.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+/.aws/
