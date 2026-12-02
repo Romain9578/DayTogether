@@ -206,3 +206,34 @@ L’utilisateur a confirmé cinq vérifications réussies.
 ### Vérification Gradle
 
 `.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.
+
+## Jours fériés français
+
+### Prompt (résumé)
+
+Afficher les jours fériés de France métropolitaine depuis l’API officielle, les mettre en cache par année et permettre de les masquer dans les paramètres. Préserver les données existantes et l’affichage des événements personnels.
+
+### Réalisation
+
+Retrofit et Gson lisent la réponse annuelle de l’API calendrier.api.gouv.fr. Le repository vérifie les dates et libellés, puis enregistre l’année dans Room. Le cache est réutilisé pendant 30 jours et reste disponible hors connexion, y compris si une actualisation échoue. La migration automatique 4 → 5 ajoute le cache et le schéma version 5 conserve les quatre tables existantes. Le calendrier affiche un losange et le nom officiel du jour sélectionné indépendamment des filtres. Un réglage persistant permet de masquer ces jours. Les nouveaux libellés sont traduits en français et en anglais, et les noms officiels restent ceux de l’API.
+
+### Vérifications
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL`. Cinq nouveaux tests unitaires utilisent des réponses HTTP simulées pour vérifier les URL de plusieurs années, la conversion des dates, la réutilisation et la conservation du cache, ainsi que les erreurs réseau, HTTP et JSON. Une requête directe à l’API officielle pour la métropole en 2027 a également réussi et confirmé le format date → nom. La migration et le rendu n’ont pas été exécutés sur émulateur pendant cette séance.
+
+### Validation manuelle ultérieure sur émulateur Android
+
+L’utilisateur a confirmé six vérifications réussies.
+
+- Affichage des jours fériés en 2026 et 2027.
+- Distinction visuelle des jours fériés.
+- Conservation de l’affichage des événements personnels.
+- Indépendance des filtres de profils.
+- Activation et désactivation de l’affichage des jours fériés.
+- Consultation hors connexion en mode avion.
+
+La consultation en mode avion est validée. La persistance des jours fériés après redémarrage reste à vérifier.
+
+### Vérification Gradle
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.

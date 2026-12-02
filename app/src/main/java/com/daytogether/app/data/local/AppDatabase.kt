@@ -7,15 +7,16 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [ProfileEntity::class, EventEntity::class, ChecklistEntity::class, ChecklistItemEntity::class],
-    version = 4,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)]
+    entities = [ProfileEntity::class, EventEntity::class, ChecklistEntity::class, ChecklistItemEntity::class, HolidayEntity::class],
+    version = 5,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)]
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
     abstract fun eventDao(): EventDao
     abstract fun checklistDao(): ChecklistDao
     abstract fun checklistItemDao(): ChecklistItemDao
+    abstract fun holidayDao(): HolidayDao
 
     companion object {
         @Volatile

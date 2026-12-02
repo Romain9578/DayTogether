@@ -119,4 +119,10 @@
     <string name="reminder_exact_on">Exact alarms are allowed.</string>
     <string name="reminder_exact_off">Exact alarms are off. Android may delay reminders.</string>
     <string name="reminder_manage_exact">Manage exact alarms</string>
+    <string name="holiday_show">Show French public holidays</string>
+    <string name="holiday_legend">Public holiday · Metropolitan France</string>
+    <string name="holiday_day_label">%1$s, public holiday: %2$s</string>
+    <string name="holiday_unavailable">Public holidays are unavailable for this year.</string>
+    <string name="holiday_retry">Retry</string>
+    <string name="holiday_no_personal_events">No personal events on this day.</string>
 </resources>

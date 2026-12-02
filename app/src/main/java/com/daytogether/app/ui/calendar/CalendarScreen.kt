@@ -22,11 +22,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -45,6 +48,7 @@ import com.daytogether.app.data.model.Event
 import com.daytogether.app.presentation.event.EventUiState
 import com.daytogether.app.ui.event.EventCard
 import com.daytogether.app.presentation.calendar.CalendarViewModel
+import com.daytogether.app.presentation.calendar.HolidayViewModel
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
 import java.time.LocalDate
@@ -61,9 +65,16 @@ fun CalendarScreen(
     onCreate: (LocalDate) -> Unit,
     onEvent: (Event) -> Unit,
     filterControls: @Composable () -> Unit,
-    viewModel: CalendarViewModel = viewModel()
+    viewModel: CalendarViewModel = viewModel(),
+    holidayViewModel: HolidayViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val holidayState by holidayViewModel.uiState.collectAsStateWithLifecycle()
+    val year = state.month.year
+    LaunchedEffect(year) { holidayViewModel.showYear(year) }
+    val holidayData = holidayState.data.takeIf { holidayState.year == year }
+    val holidays = holidayData?.dates.orEmpty()
+    val selectedHoliday = holidays[state.selectedDay]
     val monthEvents = events.filteredEvents.filter { YearMonth.from(it.input.date) == state.month }
         .groupBy { it.input.date }
     val dayEvents = monthEvents[state.selectedDay].orEmpty()
@@ -92,8 +103,26 @@ fun CalendarScreen(
                         Icon(painterResource(R.drawable.ic_next), stringResource(R.string.next_month))
                     }
                 }
-                MonthGrid(state.month, state.selectedDay, monthEvents, locale, dateFormatter, viewModel::selectDay)
+                MonthGrid(state.month, state.selectedDay, monthEvents, holidays, locale, dateFormatter, viewModel::selectDay)
             }
+        }
+        if (holidays.keys.any { YearMonth.from(it) == state.month }) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HolidayMarker()
+                Text(stringResource(R.string.holiday_legend), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (holidayData?.unavailable == true) {
+            Column {
+                Text(stringResource(R.string.holiday_unavailable))
+                TextButton(onClick = holidayViewModel::retry) { Text(stringResource(R.string.holiday_retry)) }
+            }
+        }
+        if (selectedHoliday != null) {
+            InformationCard(R.drawable.ic_calendar, selectedHoliday, stringResource(R.string.holiday_legend))
         }
         Button(onClick = { onCreate(state.selectedDay) }, enabled = !events.loading && !events.loadFailed) {
             Text(stringResource(R.string.event_add))
@@ -105,8 +134,11 @@ fun CalendarScreen(
                 R.drawable.ic_calendar,
                 state.selectedDay.format(dateFormatter),
                 stringResource(
-                    if (events.filters.isActive) R.string.event_no_filtered_day
-                    else R.string.no_day_events
+                    when {
+                        events.filters.isActive -> R.string.event_no_filtered_day
+                        selectedHoliday != null -> R.string.holiday_no_personal_events
+                        else -> R.string.no_day_events
+                    }
                 )
             )
             else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,6 +158,7 @@ private fun MonthGrid(
     month: YearMonth,
     selectedDay: LocalDate,
     monthEvents: Map<LocalDate, List<Event>>,
+    holidays: Map<LocalDate, String>,
     locale: Locale,
     dateFormatter: DateTimeFormatter,
     onSelectDay: (LocalDate) -> Unit
@@ -158,9 +191,12 @@ private fun MonthGrid(
                         val selected = date == selectedDay
                         val events = monthEvents[date].orEmpty()
                         val dateLabel = date.format(dateFormatter)
-                        val label = if (events.isEmpty()) dateLabel else {
+                        val eventLabel = if (events.isEmpty()) dateLabel else {
                             androidx.compose.ui.res.pluralStringResource(R.plurals.event_day_label, events.size, dateLabel, events.size)
                         }
+                        val holiday = holidays[date]
+                        val label = if (holiday == null) eventLabel else
+                            stringResource(R.string.holiday_day_label, eventLabel, holiday)
                         Surface(
                             modifier = cell.clip(CircleShape)
                                 .selectable(selected, role = Role.Button, onClick = { onSelectDay(date) })
@@ -178,7 +214,11 @@ private fun MonthGrid(
                                     color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (date == today || selected) FontWeight.Bold else FontWeight.Normal
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (holiday != null) HolidayMarker(selected)
                                     events.map { it.profile.color }.distinct().take(3).forEach { color ->
                                         Box(
                                             Modifier.size(7.dp)
@@ -196,4 +236,11 @@ private fun MonthGrid(
             }
         }
     }
+}
+
+@Composable
+private fun HolidayMarker(selected: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    val fill = if (selected) colors.onPrimary else colors.primary
+    Box(Modifier.size(8.dp).rotate(45f).background(fill, RoundedCornerShape(1.dp)))
 }

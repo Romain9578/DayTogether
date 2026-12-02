@@ -119,4 +119,10 @@
     <string name="reminder_exact_on">Les alarmes exactes sont autorisées.</string>
     <string name="reminder_exact_off">Les alarmes exactes sont désactivées. Android peut retarder les rappels.</string>
     <string name="reminder_manage_exact">Gérer les alarmes exactes</string>
+    <string name="holiday_show">Afficher les jours fériés français</string>
+    <string name="holiday_legend">Jour férié · France métropolitaine</string>
+    <string name="holiday_day_label">%1$s, jour férié : %2$s</string>
+    <string name="holiday_unavailable">Jours fériés indisponibles pour cette année.</string>
+    <string name="holiday_retry">Réessayer</string>
+    <string name="holiday_no_personal_events">Aucun événement personnel pour cette journée.</string>
 </resources>

@@ -15,13 +15,21 @@ Les événements peuvent être créés depuis l’accueil ou le calendrier, avec
 
 Les filtres d’événements sont partagés entre l’accueil et le calendrier. Ils permettent de choisir plusieurs profils et une catégorie parmi Travail, Études, Santé, Famille, Loisirs et Autre. Les deux critères se combinent et s’appliquent également aux indicateurs de couleur du calendrier. Les critères actifs sont affichés, un bouton permet de les réinitialiser et un message apparaît si aucun événement ne correspond. La sélection est conservée lors d’un changement d’onglet ou d’une rotation. L’utilisateur a validé ces comportements sur émulateur Android, ainsi que le filtrage par profil ou par catégorie, leur combinaison, la sélection de plusieurs profils, le message sans résultat, la réinitialisation et les indicateurs de couleur. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
-La base Room version 4 ajoute le rappel de chaque événement. Les migrations successives conservent les profils, les événements, les checklists et les tâches. Les événements existants ont la valeur « Aucun rappel » après la migration. Si un profil est associé à des événements ou à des checklists, une fenêtre explique qu’il faut d’abord réattribuer ou supprimer les éléments associés.
+La base Room version 5 ajoute le cache des jours fériés. La version 4 a ajouté le rappel de chaque événement. Les migrations successives conservent les profils, les événements, les checklists et les tâches. Les événements existants ont la valeur « Aucun rappel » après la migration. Si un profil est associé à des événements ou à des checklists, une fenêtre explique qu’il faut d’abord réattribuer ou supprimer les éléments associés.
 
 L’utilisateur a validé sur émulateur la conservation des anciens profils lors de la migration, la gestion des événements, les sélecteurs, les affichages sur l’accueil et le calendrier, les couleurs, la persistance au redémarrage, le refus d’un titre vide et la protection des profils associés. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
 L’onglet Checklists propose des listes communes à la famille ou liées à un profil. On peut créer, renommer, réattribuer ou supprimer une liste après confirmation. Chaque liste affiche sa progression et le nombre de tâches terminées et restantes. Le détail permet d’ajouter, modifier, supprimer, cocher et décocher les tâches. Les titres et tâches vides sont refusés. Les listes et leurs tâches sont enregistrées localement dans Room.
 
 La gestion des checklists a été validée manuellement par l’utilisateur sur l’émulateur Android. Les essais ont confirmé la gestion des listes et des tâches, la progression, la protection des profils associés et la conservation des tâches et de leur état après redémarrage. Les profils et événements existants ont été conservés après la migration Room. Les dix vérifications sont détaillées dans [AI_LOG.md](AI_LOG.md).
+
+### Jours fériés français
+
+Le calendrier charge les jours fériés de France métropolitaine pour l’année affichée depuis l’[API officielle](https://calendrier.api.gouv.fr/jours-feries/). Un losange les distingue des événements personnels. La date sélectionnée affiche le nom officiel du jour férié, tel que fourni en français par l’API. Les événements personnels restent visibles le même jour. Les filtres de profils et de catégories s’appliquent aux événements personnels.
+
+L’option **Afficher les jours fériés français** dans **Paramètres** est activée par défaut. Une année récupérée reste consultable hors connexion. Le cache Room est réutilisé pendant 30 jours avant une tentative d’actualisation, et les données déjà présentes restent disponibles en cas d’échec. Sans cache ni réponse valide, le calendrier propose de réessayer.
+
+Sur l’émulateur Android, l’utilisateur a validé l’affichage des jours fériés en 2026 et 2027, leur marqueur distinct, le maintien des événements personnels, l’indépendance des filtres de profils, le réglage d’affichage et la consultation en mode avion. La persistance après redémarrage reste à vérifier. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
 ### Rappels d’événements
 
@@ -41,7 +49,7 @@ L’utilisateur a validé sur émulateur Android la gestion des autorisations, l
 
 L’application prend en charge Android 8.0 (API 26) et versions ultérieures. Le projet configure les SDK de compilation et cible sur l’API 37.
 
-L’interface suit le thème clair ou sombre du système. Les chaînes françaises par défaut se trouvent dans `res/values/strings.xml` et les traductions anglaises dans `res/values-en/strings.xml`. Le ViewModel de l’écran Profils expose un `StateFlow` et passe par le repository pour accéder à Room. Les schémas des versions 1 à 4 de la base se trouvent dans `app/schemas/`.
+L’interface suit le thème clair ou sombre du système. Les chaînes françaises par défaut se trouvent dans `res/values/strings.xml` et les traductions anglaises dans `res/values-en/strings.xml`. Le ViewModel de l’écran Profils expose un `StateFlow` et passe par le repository pour accéder à Room. Les schémas des versions 1 à 5 de la base se trouvent dans `app/schemas/`.
 
 ## Structure de packages proposée
 
