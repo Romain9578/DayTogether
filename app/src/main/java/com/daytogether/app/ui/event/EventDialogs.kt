@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.daytogether.app.R
 import com.daytogether.app.data.model.EventCategory
 import com.daytogether.app.data.model.EventInput
+import com.daytogether.app.data.model.EventReminder
 import com.daytogether.app.presentation.event.EventUiState
 import com.daytogether.app.presentation.event.EventViewModel
 import java.time.LocalTime
@@ -86,6 +87,7 @@ fun EventDialogs(state: EventUiState, viewModel: EventViewModel, onProfiles: () 
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     EventMetadata(selected)
+                    Text(stringResource(R.string.reminder_value, stringResource(selected.input.reminder.label)))
                     if (selected.input.description.isNotBlank()) Text(selected.input.description)
                 }
             },
@@ -187,6 +189,10 @@ private fun EventEditorDialog(state: EventUiState, input: EventInput, viewModel:
                         stringResource(R.string.event_category_value, stringResource(input.category.label)),
                         enabled, EventCategory.entries, { stringResource(it.label) }
                     ) { viewModel.changeInput(input.copy(category = it)) }
+                    EventMenu(
+                        stringResource(R.string.reminder_value, stringResource(input.reminder.label)),
+                        enabled, EventReminder.entries, { stringResource(it.label) }
+                    ) { viewModel.changeInput(input.copy(reminder = it)) }
                     if (state.actionFailed) EventActionError()
                 }
             },

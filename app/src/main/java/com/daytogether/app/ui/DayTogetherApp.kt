@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -31,6 +32,8 @@ import com.daytogether.app.ui.home.HomeScreen
 import com.daytogether.app.ui.profile.ProfileScreen
 import com.daytogether.app.ui.settings.SettingsScreen
 
+import kotlinx.coroutines.flow.StateFlow
+
 private enum class Tab(
     val route: String,
     @param:StringRes val label: Int,
@@ -44,11 +47,19 @@ private enum class Tab(
 }
 
 @Composable
-fun DayTogetherApp() {
+fun DayTogetherApp(reminderEvent: StateFlow<Long?>, onReminderOpened: (Long) -> Unit) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val eventViewModel: EventViewModel = viewModel()
     val events by eventViewModel.uiState.collectAsStateWithLifecycle()
+    val reminderId by reminderEvent.collectAsStateWithLifecycle()
+    LaunchedEffect(reminderId, events.busy) {
+        if (events.busy) return@LaunchedEffect
+        reminderId?.let { id ->
+            eventViewModel.openReminderEvent(id)
+            onReminderOpened(id)
+        }
+    }
     val filters: @Composable () -> Unit = {
         EventFilterControls(
             state = events,

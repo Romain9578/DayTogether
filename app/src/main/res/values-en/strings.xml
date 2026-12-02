@@ -99,4 +99,24 @@
         <item quantity="one">%d remaining task</item>
         <item quantity="other">%d remaining tasks</item>
     </plurals>
+    <string name="reminder_none">No reminder</string>
+    <string name="reminder_at_time">At the time of the event</string>
+    <string name="reminder_five">5 minutes before</string>
+    <string name="reminder_fifteen">15 minutes before</string>
+    <string name="reminder_thirty">30 minutes before</string>
+    <string name="reminder_one_hour">1 hour before</string>
+    <string name="reminder_one_day">1 day before</string>
+    <string name="reminder_value">Reminder · %1$s</string>
+    <string name="reminder_channel">Event reminders</string>
+    <string name="reminder_channel_description">Reminders for your family calendar events</string>
+    <string name="reminder_notification_content">%1$s at %2$s · Profile: %3$s</string>
+    <string name="reminder_settings">Notifications</string>
+    <string name="reminder_notifications_on">Reminder notifications are allowed.</string>
+    <string name="reminder_notifications_off">Reminder notifications are blocked.</string>
+    <string name="reminder_permission_rationale">Allow notifications to receive your reminders while DayTogether is closed.</string>
+    <string name="reminder_allow_notifications">Allow notifications</string>
+    <string name="reminder_manage_notifications">Android notification settings</string>
+    <string name="reminder_exact_on">Exact alarms are allowed.</string>
+    <string name="reminder_exact_off">Exact alarms are off. Android may delay reminders.</string>
+    <string name="reminder_manage_exact">Manage exact alarms</string>
 </resources>

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.daytogether.app.R
 import com.daytogether.app.data.model.Event
 import com.daytogether.app.data.model.EventCategory
+import com.daytogether.app.data.model.EventReminder
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -34,6 +35,17 @@ internal val EventCategory.label: Int
         EventCategory.Family -> R.string.event_family
         EventCategory.Leisure -> R.string.event_leisure
         EventCategory.Other -> R.string.event_other
+    }
+
+internal val EventReminder.label: Int
+    get() = when (this) {
+        EventReminder.None -> R.string.reminder_none
+        EventReminder.AtTime -> R.string.reminder_at_time
+        EventReminder.FiveMinutes -> R.string.reminder_five
+        EventReminder.FifteenMinutes -> R.string.reminder_fifteen
+        EventReminder.ThirtyMinutes -> R.string.reminder_thirty
+        EventReminder.OneHour -> R.string.reminder_one_hour
+        EventReminder.OneDay -> R.string.reminder_one_day
     }
 
 @Composable

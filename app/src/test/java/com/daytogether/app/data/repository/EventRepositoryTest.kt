@@ -6,6 +6,7 @@ import com.daytogether.app.data.local.EventWithProfile
 import com.daytogether.app.data.local.ProfileEntity
 import com.daytogether.app.data.model.EventCategory
 import com.daytogether.app.data.model.EventInput
+import com.daytogether.app.data.model.EventReminder
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,14 +32,15 @@ class EventRepositoryTest {
 
     @Test
     fun createsEditsAndDeletesEvent() = runBlocking {
-        repository.save(null, input.copy(description = " "))
+        assertEquals(1L, repository.save(null, input.copy(description = " ")))
         val event = repository.events.first().single()
         assertEquals(input.copy(title = "Rendez-vous"), event.input)
         assertEquals(1L, event.profile.id)
 
         val edited = event.input.copy(
             date = input.date.plusDays(1), time = LocalTime.NOON, title = "Visite",
-            description = "Détails", category = EventCategory.Health
+            description = "Détails", category = EventCategory.Health,
+            reminder = EventReminder.FifteenMinutes
         )
         repository.save(event.id, edited)
         assertEquals(event.copy(input = edited), repository.events.first().single())
@@ -53,8 +55,9 @@ class EventRepositoryTest {
             events.map { EventWithProfile(it, ProfileEntity(1, "Camille", 42)) }
         }
 
-        override suspend fun insert(event: EventEntity) {
+        override suspend fun insert(event: EventEntity): Long {
             rows.value += event.copy(id = 1)
+            return 1
         }
 
         override suspend fun update(event: EventEntity): Int {

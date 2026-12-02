@@ -23,7 +23,7 @@ interface EventDao {
     fun observeAll(): Flow<List<EventWithProfile>>
 
     @Insert
-    suspend fun insert(event: EventEntity)
+    suspend fun insert(event: EventEntity): Long
 
     @Update
     suspend fun update(event: EventEntity): Int

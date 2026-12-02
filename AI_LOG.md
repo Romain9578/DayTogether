@@ -170,3 +170,39 @@ L’utilisateur a confirmé la réussite des dix vérifications suivantes.
 ### Vérification Gradle
 
 `.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.
+
+## Rappels d’événements
+
+### Prompt (résumé)
+
+Ajouter les rappels locaux configurables dans les événements, les réglages d’autorisation, la reprogrammation après redémarrage et une migration Room qui préserve les données.
+
+### Réalisation
+
+La vérification initiale a confirmé que le projet ne contenait ni planificateur de rappels ni canal de notification. La migration automatique Room 3 → 4 ajoute une colonne avec « Aucun rappel » par défaut. Les sept choix sont disponibles en français et en anglais dans le formulaire et le choix figure dans les détails. La notification ouvre les détails de l’événement. Elle affiche son titre, sa date, son heure et son profil.
+
+AlarmManager programme les rappels futurs et un BroadcastReceiver vérifie l’événement avant d’envoyer la notification via NotificationCompat. Une alarme inexacte prend le relais si l’accès aux alarmes exactes manque. La déduplication utilise l’identifiant de l’événement et l’instant prévu. Les rappels sont actualisés lors des modifications, annulés lors des suppressions et reprogrammés après redémarrage. La page Paramètres expose les réglages Android et signale les retards possibles.
+
+### Vérifications
+
+`.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest --console=plain` a affiché `BUILD SUCCESSFUL`. Quatre nouveaux tests unitaires couvrent les délais, les rappels passés, le changement d’heure et la déduplication. Le test du repository vérifie aussi l’enregistrement d’un choix de rappel. Le schéma version 4 conserve les quatre tables et définit la bonne valeur par défaut. Le test instrumenté 3 → 4 a compilé. La migration réelle et la réception des notifications, dont la reprogrammation après redémarrage, n’ont pas été exécutées sur émulateur pendant cette séance.
+
+### Validation manuelle ultérieure sur émulateur Android
+
+L’utilisateur a confirmé cinq vérifications réussies.
+
+- Gestion des autorisations.
+- Réception à l’heure programmée lorsque l’application était en arrière-plan.
+- Ouverture de l’événement depuis la notification.
+- Réception du rappel après modification de l’heure de l’événement.
+- Annulation du rappel après suppression de l’événement.
+
+### Tests restant à effectuer
+
+- Redémarrage de l’appareil avec un rappel futur, puis vérification de sa réception sans rouvrir DayTogether.
+- Réception d’un rappel sans accès aux alarmes exactes, avec vérification du message sur les retards possibles et de l’absence de doublon.
+- Exécution sur appareil du test instrumenté de migration Room 3 → 4, précédemment compilé.
+
+### Vérification Gradle
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.

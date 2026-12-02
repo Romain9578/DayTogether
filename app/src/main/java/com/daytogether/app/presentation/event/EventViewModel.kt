@@ -9,6 +9,7 @@ import com.daytogether.app.data.model.EventInput
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.data.repository.EventRepository
 import com.daytogether.app.data.repository.ProfileRepository
+import com.daytogether.app.reminder.ReminderScheduler
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
@@ -42,6 +43,7 @@ data class EventUiState(
 }
 
 class EventViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application
     private val repository = EventRepository(application)
     private val profileRepository = ProfileRepository(application)
     private val mutableUiState = MutableStateFlow(EventUiState())
@@ -98,6 +100,12 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
         mutableUiState.update { it.copy(selectedId = event.id) }
     }
 
+    fun openReminderEvent(id: Long) {
+        mutableUiState.update {
+            it.copy(selectedId = id, editor = null, needsProfile = false, confirmingDelete = false, actionFailed = false)
+        }
+    }
+
     fun edit(event: Event) {
         mutableUiState.update { it.copy(editor = EventEditor(event.id, event.input), actionFailed = false) }
     }
@@ -125,12 +133,18 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
         val state = uiState.value
         val editor = state.editor ?: return
         if (!editor.input.isValid || state.profiles.none { it.id == editor.input.profileId }) return
-        runAction { repository.save(editor.id, editor.input) }
+        runAction {
+            val id = repository.save(editor.id, editor.input)
+            ReminderScheduler.synchronizeEvent(app, id)
+        }
     }
 
     fun confirmDeletion() {
         val id = uiState.value.selectedId ?: return
-        runAction { repository.delete(id) }
+        runAction {
+            repository.delete(id)
+            ReminderScheduler.synchronizeEvent(app, id)
+        }
     }
 
     private fun runAction(action: suspend () -> Unit) {

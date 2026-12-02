@@ -14,5 +14,6 @@ fun SettingsScreen() {
             stringResource(R.string.app_name),
             stringResource(R.string.about_description)
         )
+        NotificationsSettings()
     }
 }

@@ -1,5 +1,6 @@
 package com.daytogether.app.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -24,5 +25,6 @@ data class EventEntity(
     val date: Long,
     val time: Int,
     val profileId: Long,
-    val category: String
+    val category: String,
+    @ColumnInfo(defaultValue = "-1") val reminderMinutes: Int = -1
 )

@@ -7,6 +7,7 @@ import com.daytogether.app.data.local.EventEntity
 import com.daytogether.app.data.model.Event
 import com.daytogether.app.data.model.EventCategory
 import com.daytogether.app.data.model.EventInput
+import com.daytogether.app.data.model.EventReminder
 import com.daytogether.app.data.model.Profile
 import java.time.LocalDate
 import java.time.LocalTime
@@ -25,14 +26,15 @@ class EventRepository(private val dao: EventDao) {
                     title = event.title,
                     description = event.description.orEmpty(),
                     profileId = event.profileId,
-                    category = EventCategory.valueOf(event.category)
+                    category = EventCategory.valueOf(event.category),
+                    reminder = EventReminder.fromMinutes(event.reminderMinutes)
                 ),
                 Profile(profile.id, profile.name, profile.color)
             )
         }
     }
 
-    suspend fun save(id: Long?, input: EventInput) {
+    suspend fun save(id: Long?, input: EventInput): Long {
         require(input.isValid)
         val event = EventEntity(
             id = id ?: 0,
@@ -41,9 +43,12 @@ class EventRepository(private val dao: EventDao) {
             date = input.date.toEpochDay(),
             time = input.time.hour * 60 + input.time.minute,
             profileId = requireNotNull(input.profileId),
-            category = input.category.name
+            category = input.category.name,
+            reminderMinutes = input.reminder.minutesBefore
         )
-        if (id == null) dao.insert(event) else check(dao.update(event) == 1)
+        if (id == null) return dao.insert(event)
+        check(dao.update(event) == 1)
+        return id
     }
 
     suspend fun delete(id: Long) = dao.delete(id)

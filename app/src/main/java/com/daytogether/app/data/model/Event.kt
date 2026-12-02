@@ -11,7 +11,8 @@ data class EventInput(
     val title: String = "",
     val description: String = "",
     val profileId: Long? = null,
-    val category: EventCategory = EventCategory.Other
+    val category: EventCategory = EventCategory.Other,
+    val reminder: EventReminder = EventReminder.None
 ) {
     val isValid: Boolean
         get() = title.isNotBlank() && profileId != null && profileId > 0

@@ -99,4 +99,24 @@
         <item quantity="one">%d tâche restante</item>
         <item quantity="other">%d tâches restantes</item>
     </plurals>
+    <string name="reminder_none">Aucun rappel</string>
+    <string name="reminder_at_time">À l’heure de l’événement</string>
+    <string name="reminder_five">5 minutes avant</string>
+    <string name="reminder_fifteen">15 minutes avant</string>
+    <string name="reminder_thirty">30 minutes avant</string>
+    <string name="reminder_one_hour">1 heure avant</string>
+    <string name="reminder_one_day">1 jour avant</string>
+    <string name="reminder_value">Rappel · %1$s</string>
+    <string name="reminder_channel">Rappels d’événements</string>
+    <string name="reminder_channel_description">Rappels des événements de ton agenda familial</string>
+    <string name="reminder_notification_content">%1$s à %2$s · Profil : %3$s</string>
+    <string name="reminder_settings">Notifications</string>
+    <string name="reminder_notifications_on">Les notifications de rappel sont autorisées.</string>
+    <string name="reminder_notifications_off">Les notifications de rappel sont bloquées.</string>
+    <string name="reminder_permission_rationale">Autorise les notifications pour recevoir tes rappels lorsque DayTogether est fermé.</string>
+    <string name="reminder_allow_notifications">Autoriser les notifications</string>
+    <string name="reminder_manage_notifications">Paramètres de notification Android</string>
+    <string name="reminder_exact_on">Les alarmes exactes sont autorisées.</string>
+    <string name="reminder_exact_off">Les alarmes exactes sont désactivées. Android peut retarder les rappels.</string>
+    <string name="reminder_manage_exact">Gérer les alarmes exactes</string>
 </resources>
