@@ -26,6 +26,7 @@ import com.daytogether.app.presentation.event.EventViewModel
 import com.daytogether.app.ui.event.EventDialogs
 import com.daytogether.app.ui.event.EventFilterControls
 import com.daytogether.app.ui.calendar.CalendarScreen
+import com.daytogether.app.ui.checklist.ChecklistScreen
 import com.daytogether.app.ui.home.HomeScreen
 import com.daytogether.app.ui.profile.ProfileScreen
 import com.daytogether.app.ui.settings.SettingsScreen
@@ -38,6 +39,7 @@ private enum class Tab(
     Home("home", R.string.tab_home, R.drawable.ic_home),
     Calendar("calendar", R.string.tab_calendar, R.drawable.ic_calendar),
     Profiles("profiles", R.string.tab_profiles, R.drawable.ic_profiles),
+    Checklists("checklists", R.string.tab_checklists, R.drawable.ic_checklists),
     Settings("settings", R.string.tab_settings, R.drawable.ic_settings)
 }
 
@@ -86,6 +88,7 @@ fun DayTogetherApp() {
             composable(Tab.Home.route) { HomeScreen(events, eventViewModel::create, eventViewModel::showDetails, filters) }
             composable(Tab.Calendar.route) { CalendarScreen(events, eventViewModel::create, eventViewModel::showDetails, filters) }
             composable(Tab.Profiles.route) { ProfileScreen() }
+            composable(Tab.Checklists.route) { ChecklistScreen() }
             composable(Tab.Settings.route) { SettingsScreen() }
         }
     }

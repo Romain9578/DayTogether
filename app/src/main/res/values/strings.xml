@@ -59,7 +59,7 @@
     <string name="event_loading">Chargement des événements…</string>
     <string name="event_load_failed">Impossible de charger les événements.</string>
     <string name="profile_delete_blocked_title">Suppression impossible</string>
-    <string name="profile_delete_blocked">Le profil « %1$s » est associé à des événements. Réattribuez ou supprimez ces événements avant de supprimer le profil.</string>
+    <string name="profile_delete_blocked">Le profil « %1$s » est associé à des événements ou à des checklists. Réattribuez-les ou supprimez-les avant de supprimer ce profil.</string>
     <plurals name="event_day_label">
         <item quantity="one">%1$s, %2$d événement</item>
         <item quantity="other">%1$s, %2$d événements</item>
@@ -74,5 +74,29 @@
     <plurals name="event_filter_profiles_active">
         <item quantity="one">%d profil sélectionné</item>
         <item quantity="other">%d profils sélectionnés</item>
+    </plurals>
+    <string name="tab_checklists">Checklists</string>
+    <string name="checklist_add">Créer une checklist</string>
+    <string name="checklist_edit">Modifier la checklist</string>
+    <string name="checklist_title">Titre</string>
+    <string name="checklist_family">Famille (commune)</string>
+    <string name="checklist_empty">Aucune checklist</string>
+    <string name="checklist_empty_description">Créez une checklist pour suivre vos tâches.</string>
+    <string name="checklist_load_failed">Impossible de charger les checklists.</string>
+    <string name="checklist_back">Toutes les checklists</string>
+    <string name="checklist_no_items">Aucune tâche dans cette checklist.</string>
+    <string name="checklist_item_add">Ajouter une tâche</string>
+    <string name="checklist_item_edit">Modifier la tâche</string>
+    <string name="checklist_item_text">Tâche</string>
+    <string name="checklist_delete_title">Supprimer la checklist ?</string>
+    <string name="checklist_delete_message">Supprimer « %1$s » et toutes ses tâches ?</string>
+    <string name="checklist_progress">%1$s · %2$s</string>
+    <plurals name="checklist_completed">
+        <item quantity="one">%d tâche terminée</item>
+        <item quantity="other">%d tâches terminées</item>
+    </plurals>
+    <plurals name="checklist_remaining">
+        <item quantity="one">%d tâche restante</item>
+        <item quantity="other">%d tâches restantes</item>
     </plurals>
 </resources>

@@ -21,7 +21,7 @@ data class ProfileDraft(val id: Long?, val name: String, val color: Int) {
 
 data class ProfileUiState(
     val profiles: List<Profile> = emptyList(),
-    val profileIdsWithEvents: Set<Long> = emptySet(),
+    val linkedProfileIds: Set<Long> = emptySet(),
     val loading: Boolean = true,
     val loadFailed: Boolean = false,
     val draft: ProfileDraft? = null,
@@ -38,7 +38,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         viewModelScope.launch {
-            repository.profiles.combine(repository.profileIdsWithEvents) { profiles, linkedIds ->
+            repository.profiles.combine(repository.linkedProfileIds) { profiles, linkedIds ->
                 profiles to linkedIds
             }
                 .catch { mutableUiState.update { it.copy(loading = false, loadFailed = true) } }
@@ -46,7 +46,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     mutableUiState.update { state ->
                         state.copy(
                             profiles = profiles,
-                            profileIdsWithEvents = linkedIds,
+                            linkedProfileIds = linkedIds,
                             loading = false,
                             deletionBlocked = state.deletionBlocked || state.pendingDeletion?.id in linkedIds
                         )
@@ -76,7 +76,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         mutableUiState.update {
             it.copy(
                 pendingDeletion = profile,
-                deletionBlocked = profile.id in it.profileIdsWithEvents,
+                deletionBlocked = profile.id in it.linkedProfileIds,
                 actionFailed = false
             )
         }

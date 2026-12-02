@@ -137,3 +137,36 @@ L’utilisateur a confirmé la réussite des neuf vérifications suivantes.
 
 **Vérification Gradle**  
 `assembleDebug` a réussi. `testDebugUnitTest` a été relancé avec `--rerun` pour exécuter les tests même si les résultats étaient à jour. Gradle a affiché `BUILD SUCCESSFUL` dans les deux cas.
+
+## Gestion des checklists
+
+### Prompt (résumé)
+
+Ajouter un onglet Checklists pour créer des listes communes ou liées à un profil, gérer leurs tâches et afficher leur progression. Préserver les données existantes par une migration Room et protéger la suppression des profils associés.
+
+### Réalisation
+
+La migration automatique Room 2 → 3 ajoute les tables des checklists et de leurs tâches. Les deux relations utilisent des clés étrangères. Un profil lié reste protégé contre la suppression, et la suppression confirmée d’une checklist supprime ses tâches. Le repository vérifie les titres et les textes, et le ViewModel expose l’état par StateFlow. L’onglet affiche les listes, les compteurs, les barres de progression et les tâches avec cases à cocher et texte barré. Les nouveaux libellés sont disponibles en français et en anglais.
+
+### Vérifications
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --console=plain` a affiché `BUILD SUCCESSFUL`. Quatre nouveaux tests unitaires couvrent la gestion des listes, leur réattribution, la gestion des tâches, les entrées vides et la progression. Le test instrumenté couvre la migration à partir du schéma version 2, la conservation des profils et événements, la persistance des tâches, la protection des profils et la suppression en cascade. `assembleDebugAndroidTest` a réussi. Le test instrumenté et la vérification visuelle n’ont pas été exécutés sur émulateur pendant cette séance.
+
+### Validation manuelle ultérieure sur émulateur Android
+
+L’utilisateur a confirmé la réussite des dix vérifications suivantes.
+
+- Création de plusieurs checklists.
+- Association à un profil ou partage avec toute la famille.
+- Ajout, modification et suppression des tâches.
+- Validation et dévalidation des tâches.
+- Calcul automatique de la progression.
+- Renommage des checklists.
+- Blocage de la suppression des profils associés à une checklist.
+- Suppression des checklists.
+- Conservation des tâches et de leur état après redémarrage.
+- Conservation des profils et événements existants après la migration Room.
+
+### Vérification Gradle
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.

@@ -15,7 +15,7 @@ class ProfileRepository(private val dao: ProfileDao) {
         entities.map { Profile(it.id, it.name, it.color) }
     }
 
-    val profileIdsWithEvents: Flow<Set<Long>> = dao.observeProfileIdsWithEvents().map { it.toSet() }
+    val linkedProfileIds: Flow<Set<Long>> = dao.observeLinkedProfileIds().map { it.toSet() }
 
     suspend fun save(id: Long?, name: String, color: Int) {
         val normalizedName = name.trim()

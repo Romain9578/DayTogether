@@ -44,7 +44,7 @@ class ProfileRepositoryTest {
     private class TestProfileDao : ProfileDao {
         private val profiles = MutableStateFlow<List<ProfileEntity>>(emptyList())
         override fun observeAll() = profiles
-        override fun observeProfileIdsWithEvents() = flowOf(emptyList<Long>())
+        override fun observeLinkedProfileIds() = flowOf(emptyList<Long>())
 
         override suspend fun insert(profile: ProfileEntity) {
             profiles.update { it + profile.copy(id = 1) }

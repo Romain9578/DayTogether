@@ -59,7 +59,7 @@
     <string name="event_loading">Loading events…</string>
     <string name="event_load_failed">Could not load events.</string>
     <string name="profile_delete_blocked_title">Profile cannot be deleted</string>
-    <string name="profile_delete_blocked">“%1$s” is linked to events. Reassign or delete those events before deleting the profile.</string>
+    <string name="profile_delete_blocked">“%1$s” is linked to events or checklists. Reassign or delete them before deleting the profile.</string>
     <plurals name="event_day_label">
         <item quantity="one">%1$s, %2$d event</item>
         <item quantity="other">%1$s, %2$d events</item>
@@ -74,5 +74,29 @@
     <plurals name="event_filter_profiles_active">
         <item quantity="one">%d profile selected</item>
         <item quantity="other">%d profiles selected</item>
+    </plurals>
+    <string name="tab_checklists">Checklists</string>
+    <string name="checklist_add">Create checklist</string>
+    <string name="checklist_edit">Edit checklist</string>
+    <string name="checklist_title">Title</string>
+    <string name="checklist_family">Family (shared)</string>
+    <string name="checklist_empty">No checklists</string>
+    <string name="checklist_empty_description">Create a checklist to keep track of your tasks.</string>
+    <string name="checklist_load_failed">Could not load checklists.</string>
+    <string name="checklist_back">All checklists</string>
+    <string name="checklist_no_items">No tasks in this checklist.</string>
+    <string name="checklist_item_add">Add task</string>
+    <string name="checklist_item_edit">Edit task</string>
+    <string name="checklist_item_text">Task</string>
+    <string name="checklist_delete_title">Delete checklist?</string>
+    <string name="checklist_delete_message">Delete “%1$s” and all its tasks?</string>
+    <string name="checklist_progress">%1$s · %2$s</string>
+    <plurals name="checklist_completed">
+        <item quantity="one">%d completed task</item>
+        <item quantity="other">%d completed tasks</item>
+    </plurals>
+    <plurals name="checklist_remaining">
+        <item quantity="one">%d remaining task</item>
+        <item quantity="other">%d remaining tasks</item>
     </plurals>
 </resources>
