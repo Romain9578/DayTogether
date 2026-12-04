@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.daytogether.app.isolatedTargetContext
 import com.daytogether.app.data.repository.ChecklistRepository
 import com.daytogether.app.data.repository.EventRepository
 import com.daytogether.app.data.repository.ProfileRepository
@@ -23,7 +24,7 @@ class ChecklistMigrationTest {
     @Test
     fun preservesEventsAndProfilesAndPersistsChecklist(): Unit = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
+        val context = isolatedTargetContext()
         val name = "checklist-migration-${UUID.randomUUID()}.db"
         val schema = instrumentation.context.assets
             .open("${AppDatabase::class.java.name}/2.json").bufferedReader().use {

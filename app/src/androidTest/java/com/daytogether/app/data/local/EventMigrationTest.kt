@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.daytogether.app.isolatedTargetContext
 import com.daytogether.app.data.model.EventInput
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.data.repository.EventRepository
@@ -23,7 +24,7 @@ class EventMigrationTest {
     @Test
     fun migratesProfilesAndPersistsEventsWithProtectedProfile(): Unit = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
+        val context = isolatedTargetContext()
         val name = "events-migration-${UUID.randomUUID()}.db"
         val schemaPath = "${AppDatabase::class.java.name}/1.json"
         val schema = instrumentation.context.assets.open(schemaPath).bufferedReader().use {

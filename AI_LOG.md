@@ -254,3 +254,18 @@ Le thème Material 3 harmonise les surfaces, la typographie et les formes. L’i
 
 L’APK a été déployé sur l’émulateur API 37. La première capture a échoué après une déconnexion ADB. Les captures suivantes ont permis d’inspecter l’accueil, le calendrier, les paramètres et le formulaire d’événement en portrait sombre, ainsi que le calendrier et la navigation latérale en paysage sombre. Le défilement avec le clavier effectivement affiché n’a pas été confirmé.
 
+## 4 décembre 2026 — Isolation des tests instrumentés
+
+### Prompt (résumé)
+
+Isoler les tests instrumentés du paquet principal et vérifier les APK et la nouvelle tâche Gradle sans installer l’application ni exécuter des tests sur l’émulateur.
+
+### Réalisation
+
+Le type de build `instrumentation` reprend la configuration de débogage et ajoute le suffixe `.instrumentation`. Le runner et le contexte utilisé par les tests Room vérifient le paquet cible avant toute opération de test. Chaque test Room conserve son fichier temporaire au nom unique. Le code des notifications et les permissions ont été examinés. Les intents visent des composants explicites et les réglages utilisent le nom du paquet du contexte. Le schéma Room et ses migrations sont inchangés.
+
+### Vérifications
+
+Le changement de `testBuildType` avait déplacé la tâche des tests unitaires par défaut. La variante debug a été réactivée pour les tests unitaires via la configuration des tests hôtes. `assembleDebug`, `assembleInstrumentation`, `testDebugUnitTest --rerun` et `assembleInstrumentationAndroidTest` ont affiché `BUILD SUCCESSFUL` lors de la vérification finale.
+
+La liste des tâches Gradle confirme la présence de `:app:connectedInstrumentationAndroidTest`. L’examen des APK avec AAPT a confirmé le paquet `com.daytogether.app` et le libellé DayTogether pour l’application normale, ainsi que le paquet `com.daytogether.app.instrumentation` et le libellé DayTogether Test pour la variante. Le manifeste de l’APK de tests désigne `com.daytogether.app.instrumentation` comme cible et `IsolatedTestRunner` comme runner. Aucun APK n’a été installé ni désinstallé. L’exécution sur émulateur attend la création des données témoins.

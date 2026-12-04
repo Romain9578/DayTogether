@@ -83,8 +83,21 @@ Depuis la racine du dépôt sous Windows, avec le SDK Android configuré dans An
 .\gradlew.bat assembleDebug testDebugUnitTest
 ```
 
-Pour lancer les tests de persistance et de migration Room sur un appareil ou un émulateur connecté :
+### Tests instrumentés isolés
+
+L’application normale conserve l’identifiant `com.daytogether.app`. Les tests ciblent **DayTogether Test** (`com.daytogether.app.instrumentation`), qui dispose de son propre stockage. Le runner vérifie le paquet cible avant de lancer les tests. Les tests Room utilisent chacun un fichier temporaire au nom unique dans ce stockage.
+
+Compiler la variante et son APK de tests, puis vérifier que la tâche connectée existe, sans installer d’APK :
 
 ```powershell
-.\gradlew.bat connectedDebugAndroidTest
+.\gradlew.bat assembleInstrumentation assembleInstrumentationAndroidTest
+.\gradlew.bat help --task :app:connectedInstrumentationAndroidTest
 ```
+
+Après création des données témoins et autorisation d’exécuter les tests, utiliser la tâche dédiée sur l’émulateur :
+
+```powershell
+.\gradlew.bat :app:connectedInstrumentationAndroidTest
+```
+
+Après le test, ouvrir l’application normale pour vérifier la conservation des données témoins.

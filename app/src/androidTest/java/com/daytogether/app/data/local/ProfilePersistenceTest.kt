@@ -2,7 +2,7 @@ package com.daytogether.app.data.local
 
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
+import com.daytogether.app.isolatedTargetContext
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.data.repository.ProfileRepository
 import java.util.UUID
@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 class ProfilePersistenceTest {
     @Test
     fun readsUpdatedProfileAfterReopeningDatabase(): Unit = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val context = isolatedTargetContext()
         val name = "profiles-test-${UUID.randomUUID()}.db"
         suspend fun <T> withDatabase(block: suspend (AppDatabase) -> T): T {
             val database = Room.databaseBuilder(context, AppDatabase::class.java, name).build()

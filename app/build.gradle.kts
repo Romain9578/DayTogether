@@ -18,10 +18,16 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.daytogether.app.IsolatedTestRunner"
     }
 
+    testBuildType = "instrumentation"
+
     buildTypes {
+        create("instrumentation") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".instrumentation"
+        }
         release {
             optimization {
                 enable = true
@@ -35,6 +41,13 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType("debug")) { variant ->
+        // Selecting an instrumented-test build type also changes AGP's default host-test variant.
+        variant.hostTests.getValue(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE).enable = true
     }
 }
 
