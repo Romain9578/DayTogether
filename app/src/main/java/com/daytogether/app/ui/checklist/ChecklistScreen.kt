@@ -32,10 +32,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.daytogether.app.R
 import com.daytogether.app.data.model.Checklist
 import com.daytogether.app.data.model.ChecklistItem
+import com.daytogether.app.data.model.Event
 import com.daytogether.app.presentation.checklist.ChecklistDialog
 import com.daytogether.app.presentation.checklist.ChecklistViewModel
 import com.daytogether.app.ui.components.EntryActions
@@ -43,10 +43,11 @@ import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
 
 @Composable
-fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
+fun ChecklistScreen(events: List<Event>, viewModel: ChecklistViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val selected = state.selected
     val enabled = !state.busy
+    val eventsById = events.associateBy { it.id }
     val family = stringResource(R.string.checklist_family)
     BackHandler(enabled = selected != null && state.dialog == null) { viewModel.select(null) }
 
@@ -77,6 +78,7 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(checklist.title, style = MaterialTheme.typography.titleMedium)
                             ChecklistProgress(checklist, owner)
+                            ChecklistEventLabel(eventsById[checklist.eventId])
                         }
                     }
                 }
@@ -88,10 +90,11 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
                 val owner = state.profiles.firstOrNull { it.id == selected.profileId }?.name ?: family
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChecklistProgress(selected, owner)
+                    ChecklistEventLabel(eventsById[selected.eventId])
                     Row {
                         TextButton(
                             onClick = {
-                                viewModel.showDialog(ChecklistDialog.EditList(selected.id, selected.title, selected.profileId))
+                                viewModel.showDialog(ChecklistDialog.EditList(selected.id, selected.title, selected.profileId, selected.eventId))
                             },
                             enabled = enabled
                         ) { Text(stringResource(R.string.checklist_edit)) }
@@ -122,11 +125,22 @@ fun ChecklistScreen(viewModel: ChecklistViewModel = viewModel()) {
         }
     }
 
-    state.dialog?.let { ChecklistEditorDialog(it, state, viewModel) }
+    state.dialog?.let { ChecklistEditorDialog(it, state, events, viewModel) }
 }
 
 @Composable
-private fun ChecklistProgress(checklist: Checklist, owner: String) {
+private fun ChecklistEventLabel(event: Event?) {
+    if (event != null) {
+        Text(
+            stringResource(R.string.checklist_event_value, event.input.title),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+internal fun ChecklistProgress(checklist: Checklist, owner: String? = null) {
     val completed = checklist.completedCount
     val remaining = checklist.remainingCount
     val locale = LocalConfiguration.current.locales[0]
@@ -136,7 +150,7 @@ private fun ChecklistProgress(checklist: Checklist, owner: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(owner, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        if (owner != null) Text(owner, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text(percent, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
     LinearProgressIndicator(

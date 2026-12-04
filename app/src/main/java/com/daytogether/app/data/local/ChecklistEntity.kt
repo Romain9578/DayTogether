@@ -7,17 +7,26 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "checklists",
-    foreignKeys = [ForeignKey(
-        entity = ProfileEntity::class,
-        parentColumns = ["id"],
-        childColumns = ["profileId"],
-        onDelete = ForeignKey.RESTRICT
-    )],
-    indices = [Index("profileId")]
+    foreignKeys = [
+        ForeignKey(
+            entity = ProfileEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["profileId"],
+            onDelete = ForeignKey.RESTRICT
+        ),
+        ForeignKey(
+            entity = EventEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["eventId"],
+            onDelete = ForeignKey.SET_NULL
+        )
+    ],
+    indices = [Index("profileId"), Index("eventId")]
 )
 data class ChecklistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val title: String,
     val profileId: Long?,
-    val createdAt: Long
+    val createdAt: Long,
+    val eventId: Long? = null
 )

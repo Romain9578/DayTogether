@@ -23,8 +23,8 @@ interface ChecklistDao {
     @Insert
     suspend fun insert(checklist: ChecklistEntity)
 
-    @Query("UPDATE checklists SET title = :title, profileId = :profileId WHERE id = :id")
-    suspend fun update(id: Long, title: String, profileId: Long?)
+    @Query("UPDATE checklists SET title = :title, profileId = :profileId, eventId = :eventId WHERE id = :id")
+    suspend fun update(id: Long, title: String, profileId: Long?, eventId: Long?)
 
     @Query("DELETE FROM checklists WHERE id = :id")
     suspend fun delete(id: Long)

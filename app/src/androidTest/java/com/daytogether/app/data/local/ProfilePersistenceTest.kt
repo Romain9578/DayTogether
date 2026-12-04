@@ -1,6 +1,5 @@
 package com.daytogether.app.data.local
 
-import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.daytogether.app.isolatedTargetContext
 import com.daytogether.app.data.model.Profile
@@ -20,7 +19,7 @@ class ProfilePersistenceTest {
         val context = isolatedTargetContext()
         val name = "profiles-test-${UUID.randomUUID()}.db"
         suspend fun <T> withDatabase(block: suspend (AppDatabase) -> T): T {
-            val database = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
+            val database = AppDatabase.open(context, name)
             return try {
                 block(database)
             } finally {

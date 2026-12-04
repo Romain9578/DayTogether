@@ -1,7 +1,6 @@
 package com.daytogether.app.data.local
 
 import android.content.Context
-import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.daytogether.app.isolatedTargetContext
@@ -30,7 +29,7 @@ class ChecklistMigrationTest {
             .open("${AppDatabase::class.java.name}/2.json").bufferedReader().use {
                 JSONObject(it.readText()).getJSONObject("database")
             }
-        fun openDatabase(): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
+        fun openDatabase(): AppDatabase = AppDatabase.open(context, name)
 
         try {
             context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { db ->

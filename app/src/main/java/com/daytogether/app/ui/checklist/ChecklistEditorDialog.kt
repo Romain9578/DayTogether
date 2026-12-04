@@ -17,17 +17,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.daytogether.app.R
+import com.daytogether.app.data.model.Event
 import com.daytogether.app.ui.components.FormColumn
 import com.daytogether.app.presentation.checklist.ChecklistDialog
 import com.daytogether.app.presentation.checklist.ChecklistUiState
 import com.daytogether.app.presentation.checklist.ChecklistViewModel
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 internal fun ChecklistEditorDialog(
     dialog: ChecklistDialog,
     state: ChecklistUiState,
+    events: List<Event>,
     viewModel: ChecklistViewModel
 ) {
     val enabled = !state.busy
@@ -38,7 +43,8 @@ internal fun ChecklistEditorDialog(
     }
     val valid = when (dialog) {
         is ChecklistDialog.EditList -> dialog.title.isNotBlank() &&
-            (dialog.profileId == null || state.profiles.any { it.id == dialog.profileId })
+            (dialog.profileId == null || state.profiles.any { it.id == dialog.profileId }) &&
+            (dialog.eventId == null || events.any { it.id == dialog.eventId })
         is ChecklistDialog.EditItem -> dialog.text.isNotBlank()
         is ChecklistDialog.DeleteList -> true
     }
@@ -78,6 +84,9 @@ internal fun ChecklistEditorDialog(
                                 }
                             }
                         }
+                        ChecklistEventPicker(events, dialog.eventId, enabled) { id ->
+                            viewModel.showDialog(dialog.copy(eventId = id))
+                        }
                     }
                     is ChecklistDialog.EditItem -> OutlinedTextField(
                         value = dialog.text,
@@ -110,4 +119,45 @@ internal fun ChecklistEditorDialog(
             }
         }
     )
+}
+
+@Composable
+private fun ChecklistEventPicker(
+    events: List<Event>,
+    selectedId: Long?,
+    enabled: Boolean,
+    onSelect: (Long?) -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    val none = stringResource(R.string.checklist_event_none)
+    val selected = events.firstOrNull { it.id == selectedId }
+    val label = when {
+        selectedId == null -> none
+        selected == null -> stringResource(R.string.checklist_event_unavailable)
+        else -> selected.input.title
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    val dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
+
+    Box {
+        OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.checklist_event_value, label))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(none) }, onClick = {
+                onSelect(null)
+                open = false
+            })
+            events.forEach { event ->
+                val date = event.input.date.atTime(event.input.time).format(dateFormatter)
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.checklist_event_option, event.input.title, date, event.profile.name)) },
+                    onClick = {
+                        onSelect(event.id)
+                        open = false
+                    }
+                )
+            }
+        }
+    }
 }

@@ -9,7 +9,8 @@ data class Checklist(
     val title: String,
     val profileId: Long?,
     val createdAt: Instant,
-    val items: List<ChecklistItem>
+    val items: List<ChecklistItem>,
+    val eventId: Long? = null
 ) {
     val completedCount: Int get() = items.count { it.completed }
     val remainingCount: Int get() = items.size - completedCount

@@ -137,4 +137,9 @@
     <string name="reminder_schedule_failed_title">Event saved</string>
     <string name="reminder_schedule_failed_message">The reminder could not be scheduled. You can try again without saving the event again.</string>
     <string name="reminder_schedule_retry">Retry scheduling the reminder</string>
+    <string name="checklist_event_value">Event · %1$s</string>
+    <string name="checklist_event_none">No event</string>
+    <string name="checklist_event_unavailable">Event unavailable</string>
+    <string name="checklist_event_option">%1$s · %2$s · %3$s</string>
+    <string name="event_checklists">Linked checklists</string>
 </resources>

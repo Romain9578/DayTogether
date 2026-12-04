@@ -34,18 +34,27 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.daytogether.app.R
+import com.daytogether.app.data.model.Checklist
 import com.daytogether.app.data.model.EventCategory
 import com.daytogether.app.data.model.EventInput
 import com.daytogether.app.data.model.EventReminder
 import com.daytogether.app.presentation.event.EventUiState
 import com.daytogether.app.presentation.event.EventViewModel
 import com.daytogether.app.ui.components.FormColumn
+import com.daytogether.app.ui.checklist.ChecklistProgress
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun EventDialogs(state: EventUiState, viewModel: EventViewModel, onProfiles: () -> Unit) {
+fun EventDialogs(
+    state: EventUiState,
+    viewModel: EventViewModel,
+    linkedChecklists: List<Checklist>,
+    checklistsEnabled: Boolean,
+    onChecklist: (Long) -> Unit,
+    onProfiles: () -> Unit
+) {
     val selected = state.events.firstOrNull { it.id == state.selectedId }
     val editor = state.editor
     when {
@@ -106,6 +115,19 @@ fun EventDialogs(state: EventUiState, viewModel: EventViewModel, onProfiles: () 
                     EventMetadata(selected)
                     Text(stringResource(R.string.reminder_value, stringResource(selected.input.reminder.label)))
                     if (selected.input.description.isNotBlank()) Text(selected.input.description)
+                    if (linkedChecklists.isNotEmpty()) {
+                        Text(stringResource(R.string.event_checklists), style = MaterialTheme.typography.titleMedium)
+                        linkedChecklists.forEach { checklist ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                OutlinedButton(
+                                    onClick = { onChecklist(checklist.id) },
+                                    enabled = checklistsEnabled,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(checklist.title) }
+                                ChecklistProgress(checklist)
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {

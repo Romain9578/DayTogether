@@ -88,6 +88,33 @@ class ChecklistRepositoryTest {
         assertTrue(items.value.isEmpty())
     }
 
+    @Test
+    fun associatesAndDissociatesExistingChecklistWithoutChangingItsProgress() = runBlocking {
+        repository.saveChecklist(null, "Courses", 8)
+        repository.saveChecklist(null, "Famille", null)
+        val id = repository.checklists.first().first().id
+        repository.saveItem(id, null, "Pain")
+        repository.saveItem(id, null, "Fruits")
+        repository.toggleItem(repository.checklists.first().first().items.first().id)
+        val original = repository.checklists.first().first()
+
+        repository.saveChecklist(id, original.title, original.profileId, eventId = 12)
+        val linked = repository.checklists.first()
+        assertEquals(original.copy(eventId = 12), linked.first())
+        assertEquals(0.5f, linked.first().progress, 0f)
+        assertEquals(null, linked.last().eventId)
+
+        repository.saveChecklist(id, original.title, original.profileId, eventId = null)
+        assertEquals(original, repository.checklists.first().first())
+    }
+
+    @Test
+    fun createsSeveralChecklistsForOneEvent() = runBlocking {
+        repository.saveChecklist(null, "Sacs", null, eventId = 12)
+        repository.saveChecklist(null, "Réservations", 8, eventId = 12)
+        assertEquals(listOf(12L, 12L), repository.checklists.first().map { it.eventId })
+    }
+
     private inner class TestChecklistDao : ChecklistDao {
         override fun observeAll() = lists.combine(items) { lists, items ->
             lists.map { checklist -> ChecklistWithItems(checklist, items.filter { it.checklistId == checklist.id }) }
@@ -97,8 +124,8 @@ class ChecklistRepositoryTest {
             lists.update { it + checklist.copy(id = it.size + 1L) }
         }
 
-        override suspend fun update(id: Long, title: String, profileId: Long?) {
-            lists.update { list -> list.map { if (it.id == id) it.copy(title = title, profileId = profileId) else it } }
+        override suspend fun update(id: Long, title: String, profileId: Long?, eventId: Long?) {
+            lists.update { list -> list.map { if (it.id == id) it.copy(title = title, profileId = profileId, eventId = eventId) else it } }
         }
 
         override suspend fun delete(id: Long) {

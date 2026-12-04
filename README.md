@@ -15,11 +15,13 @@ Les événements peuvent être créés depuis l’accueil ou le calendrier, avec
 
 Les filtres d’événements sont partagés entre l’accueil et le calendrier. Ils permettent de choisir plusieurs profils et une catégorie parmi Travail, Études, Santé, Famille, Loisirs et Autre. Les deux critères se combinent et s’appliquent également aux indicateurs de couleur du calendrier. Les critères actifs sont affichés, un bouton permet de les réinitialiser et un message apparaît si aucun événement ne correspond. La sélection est conservée lors d’un changement d’onglet ou d’une rotation. L’utilisateur a validé ces comportements sur émulateur Android, ainsi que le filtrage par profil ou par catégorie, leur combinaison, la sélection de plusieurs profils, le message sans résultat, la réinitialisation et les indicateurs de couleur. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
-La base Room version 5 ajoute le cache des jours fériés. La version 4 a ajouté le rappel de chaque événement. Les migrations successives conservent les profils, les événements, les checklists et les tâches. Les événements existants ont la valeur « Aucun rappel » après la migration. Si un profil est associé à des événements ou à des checklists, une fenêtre explique qu’il faut d’abord réattribuer ou supprimer les éléments associés.
+La base Room version 6 ajoute un lien facultatif entre une checklist et un événement. La version 5 a ajouté le cache des jours fériés. La version 4 a ajouté le rappel de chaque événement. Les migrations successives conservent les profils, les événements, les checklists et les tâches. Les événements existants ont la valeur « Aucun rappel » après la migration. Si un profil est associé à des événements ou à des checklists, une fenêtre explique qu’il faut d’abord réattribuer ou supprimer les éléments associés.
 
 L’utilisateur a validé sur émulateur la conservation des anciens profils lors de la migration, la gestion des événements, les sélecteurs, les affichages sur l’accueil et le calendrier, les couleurs, la persistance au redémarrage, le refus d’un titre vide et la protection des profils associés. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
 L’onglet Checklists propose des listes communes à la famille ou liées à un profil. On peut créer, renommer, réattribuer ou supprimer une liste après confirmation. Chaque liste affiche sa progression et le nombre de tâches terminées et restantes. Le détail permet d’ajouter, modifier, supprimer, cocher et décocher les tâches. Les titres et tâches vides sont refusés. Les listes et leurs tâches sont enregistrées localement dans Room.
+
+Le formulaire de checklist permet de choisir un événement ou de retirer le lien avec « Aucun événement ». Plusieurs checklists peuvent partager le même événement. Ses détails affichent leur progression et ouvrent directement les tâches. La suppression d’un événement dissocie ses checklists. Leurs tâches, leur progression et leurs éventuels profils sont conservés. Les checklists existantes restent indépendantes après la migration 5 → 6.
 
 La gestion des checklists a été validée manuellement par l’utilisateur sur l’émulateur Android. Les essais ont confirmé la gestion des listes et des tâches, la progression, la protection des profils associés et la conservation des tâches et de leur état après redémarrage. Les profils et événements existants ont été conservés après la migration Room. Les dix vérifications sont détaillées dans [AI_LOG.md](AI_LOG.md).
 
@@ -49,7 +51,7 @@ L’utilisateur a validé sur émulateur Android la gestion des autorisations, l
 
 L’application prend en charge Android 8.0 (API 26) et versions ultérieures. Le projet configure les SDK de compilation et cible sur l’API 37.
 
-L’interface suit le thème clair ou sombre du système. Les chaînes françaises par défaut se trouvent dans `res/values/strings.xml` et les traductions anglaises dans `res/values-en/strings.xml`. Le ViewModel de l’écran Profils expose un `StateFlow` et passe par le repository pour accéder à Room. Les schémas des versions 1 à 5 de la base se trouvent dans `app/schemas/`.
+L’interface suit le thème clair ou sombre du système. Les chaînes françaises par défaut se trouvent dans `res/values/strings.xml` et les traductions anglaises dans `res/values-en/strings.xml`. Le ViewModel de l’écran Profils expose un `StateFlow` et passe par le repository pour accéder à Room. Les schémas des versions 1 à 6 de la base se trouvent dans `app/schemas/`.
 
 ### Interface et navigation
 
@@ -111,3 +113,9 @@ Après les corrections de l’audit de `46f7797`, la compilation debug a réussi
 Après installation des corrections, l’utilisateur a confirmé le 4 décembre 2026 la conservation des profils, événements et checklists, avec une progression toujours affichée à 33 % pour la checklist vérifiée. Les jours fériés s’affichaient correctement. Après activation des permissions Android, une notification a été reçue. Le clic a préservé le brouillon en cours et les détails de l’événement se sont ouverts automatiquement après sa fermeture volontaire.
 
 Le dialogue de réessai en cas d’échec de programmation d’un rappel reste à vérifier visuellement.
+
+### Validation de l’association des checklists aux événements
+
+Le 4 décembre 2026, l’utilisateur a confirmé la conservation des données après la migration Room 5 → 6, puis après redémarrage et exécution des tests instrumentés isolés. Il a validé l’association de checklists existantes, l’accès direct aux tâches depuis les détails d’un événement, l’actualisation de la progression de 33 % à 67 %, l’association de plusieurs checklists, leur dissociation manuelle et la conservation des checklists et de leurs tâches après suppression de l’événement associé.
+
+Les rapports Gradle du 4 décembre indiquent **42 tests unitaires** et **6 tests instrumentés isolés** réussis, avec zéro échec et zéro test ignoré. Le rapport instrumenté inclut le test de migration 5 → 6.

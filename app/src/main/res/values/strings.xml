@@ -137,4 +137,9 @@
     <string name="reminder_schedule_failed_title">Événement enregistré</string>
     <string name="reminder_schedule_failed_message">Le rappel n’a pas pu être programmé. Vous pouvez réessayer sans enregistrer à nouveau l’événement.</string>
     <string name="reminder_schedule_retry">Reprogrammer le rappel</string>
+    <string name="checklist_event_value">Événement · %1$s</string>
+    <string name="checklist_event_none">Aucun événement</string>
+    <string name="checklist_event_unavailable">Événement indisponible</string>
+    <string name="checklist_event_option">%1$s · %2$s · %3$s</string>
+    <string name="event_checklists">Checklists associées</string>
 </resources>

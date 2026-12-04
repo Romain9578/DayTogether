@@ -1,7 +1,6 @@
 package com.daytogether.app.data.local
 
 import android.content.Context
-import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.daytogether.app.isolatedTargetContext
@@ -51,7 +50,7 @@ class ReminderMigrationTest {
                 db.version = 3
             }
 
-            val database = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
+            val database = AppDatabase.open(context, name)
             try {
                 val events = EventRepository(database.eventDao())
                 val event = events.events.first().single()

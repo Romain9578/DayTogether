@@ -1,7 +1,6 @@
 package com.daytogether.app.data.local
 
 import android.content.Context
-import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.daytogether.app.isolatedTargetContext
@@ -48,7 +47,7 @@ class EventMigrationTest {
                 db.version = 1
             }
 
-            val first = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
+            val first = AppDatabase.open(context, name)
             try {
                 val profiles = ProfileRepository(first.profileDao())
                 val events = EventRepository(first.eventDao())
@@ -61,7 +60,7 @@ class EventMigrationTest {
                 first.close()
             }
 
-            val reopened = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
+            val reopened = AppDatabase.open(context, name)
             try {
                 val profiles = ProfileRepository(reopened.profileDao())
                 val events = EventRepository(reopened.eventDao())

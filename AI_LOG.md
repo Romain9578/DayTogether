@@ -300,3 +300,37 @@ L’utilisateur a confirmé les résultats suivants.
 - Les détails de l’événement se sont ouverts automatiquement après fermeture volontaire du brouillon.
 
 Le dialogue de réessai en cas d’échec de programmation d’un rappel reste à vérifier visuellement.
+
+## Association facultative des checklists aux événements
+
+### Prompt (résumé)
+
+Ajouter une liaison facultative entre checklists et événements, afficher la progression et ouvrir les tâches depuis les détails d’un événement. Préserver les données existantes par une migration Room et compiler les tests isolés sans démarrer d’émulateur.
+
+### Réalisation
+
+La migration manuelle 5 → 6 ajoute en place la colonne nullable `eventId`, un index et une clé étrangère `ON DELETE SET NULL`. Les migrations précédentes restent enregistrées. Les checklists existantes restent indépendantes. La suppression d’un événement retire le lien de ses checklists tout en conservant leurs profils, tâches et progression.
+
+Le formulaire permet de sélectionner un événement ou de retirer le lien. Chaque événement peut avoir plusieurs checklists. Ses détails affichent leur progression et ouvrent l’onglet Checklists sur la liste choisie. Les nouveaux libellés sont disponibles en français et en anglais.
+
+### Vérifications
+
+`.\gradlew.bat assembleDebug testDebugUnitTest --rerun assembleInstrumentationAndroidTest --console=plain` a affiché `BUILD SUCCESSFUL`. Les 42 tests unitaires ont réussi, dont deux nouveaux sur l’association, la dissociation, les checklists indépendantes et la progression. Le SQL de migration a été exécuté avec succès dans une base SQLite en mémoire issue du schéma v5. La vérification a confirmé l’index, la clé étrangère et la conservation des données après suppression de l’événement associé.
+
+Le test instrumenté isolé 5 → 6 a compilé. Il vérifie la conservation des données, l’association de plusieurs checklists, leur dissociation et la conservation des tâches et de leur progression. Aucun émulateur n’a été démarré et aucun test instrumenté n’a été exécuté pendant cette séance.
+
+### Validation manuelle ultérieure du 4 décembre 2026
+
+L’utilisateur a confirmé les sept vérifications suivantes.
+
+- Conservation des données après la migration Room 5 → 6.
+- Association de checklists existantes à des événements.
+- Accès direct aux tâches depuis les détails d’un événement.
+- Actualisation de la progression de 33 % à 67 %.
+- Association de plusieurs checklists et dissociation manuelle.
+- Conservation des checklists et des tâches après suppression de l’événement associé.
+- Conservation des données après redémarrage et exécution des tests instrumentés isolés.
+
+### Résultats des rapports existants
+
+Le rapport `testDebugUnitTest` du 4 décembre à 12 h 04 indique **42 tests réussis**. Le rapport `connectedInstrumentationAndroidTest` du 4 décembre à 12 h 18 indique **6 tests réussis**, dont `ChecklistEventMigrationTest`. Les deux rapports indiquent zéro échec et zéro test ignoré. Aucun test ni émulateur n’a été lancé pour cette mise à jour documentaire.

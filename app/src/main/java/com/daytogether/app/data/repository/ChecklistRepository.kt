@@ -26,18 +26,19 @@ class ChecklistRepository(
                 checklist.title,
                 checklist.profileId,
                 Instant.ofEpochMilli(checklist.createdAt),
-                items.sortedBy { it.id }.map { ChecklistItem(it.id, it.text, it.completed) }
+                items.sortedBy { it.id }.map { ChecklistItem(it.id, it.text, it.completed) },
+                eventId = checklist.eventId
             )
         }
     }
 
-    suspend fun saveChecklist(id: Long?, title: String, profileId: Long?) {
+    suspend fun saveChecklist(id: Long?, title: String, profileId: Long?, eventId: Long? = null) {
         val cleanTitle = title.trim()
         require(cleanTitle.isNotEmpty())
         if (id == null) {
-            checklistDao.insert(ChecklistEntity(title = cleanTitle, profileId = profileId, createdAt = Instant.now().toEpochMilli()))
+            checklistDao.insert(ChecklistEntity(title = cleanTitle, profileId = profileId, createdAt = Instant.now().toEpochMilli(), eventId = eventId))
         } else {
-            checklistDao.update(id, cleanTitle, profileId)
+            checklistDao.update(id, cleanTitle, profileId, eventId)
         }
     }
 

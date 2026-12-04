@@ -35,6 +35,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.daytogether.app.R
 import com.daytogether.app.presentation.event.EventViewModel
+import com.daytogether.app.presentation.checklist.ChecklistViewModel
 import com.daytogether.app.ui.event.EventDialogs
 import com.daytogether.app.ui.event.EventFilterControls
 import com.daytogether.app.ui.calendar.CalendarScreen
@@ -64,6 +65,8 @@ fun DayTogetherApp(reminderEvent: StateFlow<Long?>, onReminderOpened: (Long) -> 
     val entry by navController.currentBackStackEntryAsState()
     val eventViewModel: EventViewModel = viewModel()
     val events by eventViewModel.uiState.collectAsStateWithLifecycle()
+    val checklistViewModel: ChecklistViewModel = viewModel()
+    val checklists by checklistViewModel.uiState.collectAsStateWithLifecycle()
     val reminderId by reminderEvent.collectAsStateWithLifecycle()
     LaunchedEffect(reminderId, events.busy) {
         if (events.busy) return@LaunchedEffect
@@ -139,11 +142,22 @@ fun DayTogetherApp(reminderEvent: StateFlow<Long?>, onReminderOpened: (Long) -> 
                     composable(Tab.Home.route) { HomeScreen(events, eventViewModel::showDetails, filters) }
                     composable(Tab.Calendar.route) { CalendarScreen(events, eventViewModel::create, eventViewModel::showDetails, filters) }
                     composable(Tab.Profiles.route) { ProfileScreen() }
-                    composable(Tab.Checklists.route) { ChecklistScreen() }
+                    composable(Tab.Checklists.route) { ChecklistScreen(events.events, checklistViewModel) }
                     composable(Tab.Settings.route) { SettingsScreen() }
                 }
             }
         }
     }
-    EventDialogs(events, eventViewModel) { openTab(Tab.Profiles) }
+    EventDialogs(
+        state = events,
+        viewModel = eventViewModel,
+        linkedChecklists = events.selectedId?.let { id -> checklists.lists.filter { it.eventId == id } }.orEmpty(),
+        checklistsEnabled = !checklists.busy,
+        onChecklist = { id ->
+            checklistViewModel.select(id)
+            eventViewModel.dismiss()
+            openTab(Tab.Checklists)
+        },
+        onProfiles = { openTab(Tab.Profiles) }
+    )
 }

@@ -18,7 +18,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface ChecklistDialog {
-    data class EditList(val id: Long?, val title: String, val profileId: Long?) : ChecklistDialog
+    data class EditList(
+        val id: Long?,
+        val title: String,
+        val profileId: Long?,
+        val eventId: Long? = null
+    ) : ChecklistDialog
     data class EditItem(val checklistId: Long, val id: Long?, val text: String) : ChecklistDialog
     data class DeleteList(val id: Long, val title: String) : ChecklistDialog
 }
@@ -66,7 +71,7 @@ class ChecklistViewModel(application: Application) : AndroidViewModel(applicatio
             is ChecklistDialog.EditList -> {
                 if (dialog.title.isBlank()) return
                 if (dialog.profileId != null && state.profiles.none { it.id == dialog.profileId }) return
-                runAction { repository.saveChecklist(dialog.id, dialog.title, dialog.profileId) }
+                runAction { repository.saveChecklist(dialog.id, dialog.title, dialog.profileId, dialog.eventId) }
             }
             is ChecklistDialog.EditItem -> {
                 if (dialog.text.isBlank()) return
