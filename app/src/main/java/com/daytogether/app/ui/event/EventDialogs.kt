@@ -49,6 +49,21 @@ fun EventDialogs(state: EventUiState, viewModel: EventViewModel, onProfiles: () 
     val selected = state.events.firstOrNull { it.id == state.selectedId }
     val editor = state.editor
     when {
+        state.reminderFailureId != null -> AlertDialog(
+            onDismissRequest = viewModel::dismissReminderWarning,
+            title = { Text(stringResource(R.string.reminder_schedule_failed_title)) },
+            text = { Text(stringResource(R.string.reminder_schedule_failed_message)) },
+            confirmButton = {
+                Button(onClick = viewModel::retryReminder, enabled = !state.busy) {
+                    Text(stringResource(R.string.reminder_schedule_retry))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissReminderWarning, enabled = !state.busy) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            }
+        )
         state.needsProfile -> AlertDialog(
             onDismissRequest = viewModel::dismiss,
             title = { Text(stringResource(R.string.no_profiles)) },

@@ -269,3 +269,34 @@ Le type de build `instrumentation` reprend la configuration de débogage et ajou
 Le changement de `testBuildType` avait déplacé la tâche des tests unitaires par défaut. La variante debug a été réactivée pour les tests unitaires via la configuration des tests hôtes. `assembleDebug`, `assembleInstrumentation`, `testDebugUnitTest --rerun` et `assembleInstrumentationAndroidTest` ont affiché `BUILD SUCCESSFUL` lors de la vérification finale.
 
 La liste des tâches Gradle confirme la présence de `:app:connectedInstrumentationAndroidTest`. L’examen des APK avec AAPT a confirmé le paquet `com.daytogether.app` et le libellé DayTogether pour l’application normale, ainsi que le paquet `com.daytogether.app.instrumentation` et le libellé DayTogether Test pour la variante. Le manifeste de l’APK de tests désigne `com.daytogether.app.instrumentation` comme cible et `IsolatedTestRunner` comme runner. Aucun APK n’a été installé ni désinstallé. L’exécution sur émulateur attend la création des données témoins.
+
+### Validation manuelle du 4 décembre 2026
+
+Les rapports de cette validation indiquent 28 tests unitaires et 5 tests instrumentés isolés réussis. L’utilisateur a vérifié la conservation des profils, événements, checklists et tâches après fermeture de l’application, redémarrage de l’émulateur et exécution des tests instrumentés isolés.
+
+## Corrections issues de l’audit de 46f7797
+
+### Réalisation
+
+Le repository des jours fériés protège la première lecture Room et écarte les dates locales invalides sans perdre les entrées valides. Une erreur de lecture affiche l’état indisponible avec réessai. Un cache partiellement valide reste utilisable hors connexion. Les annulations continuent de se propager.
+
+Une notification attend la fin de l’édition en cours. Le ViewModel vérifie que l’événement demandé existe avant de sélectionner ses détails et écarte les demandes devenues obsolètes.
+
+Le planificateur distingue alarme exacte, alarme inexacte, absence de rappel à programmer et échec. Si l’événement est enregistré mais que la planification échoue, un dialogue distinct propose de réessayer la planification seule. Le repli inexact et les traductions françaises et anglaises sont conservés.
+
+### Vérifications
+
+`assembleDebug` et `testDebugUnitTest --rerun` ont réussi. Le rapport indique 40 tests unitaires réussis, dont 12 nouveaux cas sur le cache, l’ouverture des notifications avec brouillon et les erreurs de programmation. Les APK de la variante isolée ont été assemblés avec succès. Le manifeste de test confirme la cible `com.daytogether.app.instrumentation`. La première tentative sur l’émulateur a échoué car Gradle ne détectait plus l’appareil. Les tentatives avec `--serial` ont ensuite échoué dans le filtre d’appareils d’AGP avec `UnsupportedOperationException`. Après avoir vérifié que seul l’émulateur attendu était connecté, la relance de `:app:connectedInstrumentationAndroidTest --rerun` sans `--serial` a affiché `BUILD SUCCESSFUL`. Le rapport indique 5 tests instrumentés isolés réussis. L’ancienne variante instrumentée debug n’a pas été utilisée.
+
+### Vérifications manuelles du 4 décembre 2026 après installation des corrections
+
+L’utilisateur a confirmé les résultats suivants.
+
+- Les profils, événements et checklists étaient toujours présents.
+- La progression de la checklist vérifiée est restée à 33 %.
+- Les jours fériés s’affichaient correctement.
+- Une notification a été reçue après activation des permissions Android.
+- Le brouillon a été conservé lors du clic sur la notification.
+- Les détails de l’événement se sont ouverts automatiquement après fermeture volontaire du brouillon.
+
+Le dialogue de réessai en cas d’échec de programmation d’un rappel reste à vérifier visuellement.

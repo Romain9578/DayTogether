@@ -6,6 +6,7 @@ import com.daytogether.app.data.remote.HolidayRemote
 import java.io.IOException
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
@@ -93,6 +94,46 @@ class HolidayRepositoryTest {
         }
     }
 
+    @Test
+    fun firstRoomReadFailureIsUnavailableAndRetryCanRecover() = runBlocking {
+        cache.readFailure = IOException("storage unavailable")
+        assertTrue(repository.observeYear(2027).toList().single().unavailable)
+        assertTrue(paths.isEmpty())
+
+        cache.readFailure = null
+        assertFalse(repository.observeYear(2027).toList().last().unavailable)
+        assertEquals(1, paths.size)
+    }
+
+    @Test
+    fun corruptCacheKeepsValidDatesWhenNetworkIsUnavailable() = runBlocking {
+        cache.years[2027] = listOf(
+            HolidayEntity(2027, "2027-01-01", "1er janvier", now),
+            HolidayEntity(2027, "2027-02-30", "Invalide", now)
+        )
+        response = { throw IOException("offline") }
+
+        val state = repository.observeYear(2027).toList().last()
+        assertEquals(mapOf(LocalDate.of(2027, 1, 1) to "1er janvier"), state.dates)
+        assertFalse(state.unavailable)
+    }
+
+    @Test
+    fun corruptOnlyCacheIsUnavailableOffline() = runBlocking {
+        cache.years[2027] = listOf(HolidayEntity(2027, "invalid", "Invalide", now))
+        response = { throw IOException("offline") }
+        val state = repository.observeYear(2027).toList().last()
+        assertTrue(state.unavailable)
+        assertTrue(state.dates.isEmpty())
+    }
+
+    @Test
+    fun firstRoomReadCancellationIsPropagated(): Unit = runBlocking {
+        val cancellation = CancellationException("screen left")
+        cache.readFailure = cancellation
+        assertSame(cancellation, runCatching { repository.observeYear(2027).toList() }.exceptionOrNull())
+    }
+
     private fun json(chain: Interceptor.Chain, payload: String, status: Int = 200): Response =
         Response.Builder()
             .request(chain.request())
@@ -105,7 +146,12 @@ class HolidayRepositoryTest {
     private class TestHolidayDao : HolidayDao {
         val years = mutableMapOf<Int, List<HolidayEntity>>()
 
-        override suspend fun findYear(year: Int) = years[year].orEmpty()
+        var readFailure: Exception? = null
+
+        override suspend fun findYear(year: Int): List<HolidayEntity> {
+            readFailure?.let { throw it }
+            return years[year].orEmpty()
+        }
 
         override suspend fun deleteYear(year: Int) {
             years.remove(year)

@@ -134,4 +134,7 @@
         <item quantity="one">%d event today</item>
         <item quantity="other">%d events today</item>
     </plurals>
+    <string name="reminder_schedule_failed_title">Event saved</string>
+    <string name="reminder_schedule_failed_message">The reminder could not be scheduled. You can try again without saving the event again.</string>
+    <string name="reminder_schedule_retry">Retry scheduling the reminder</string>
 </resources>

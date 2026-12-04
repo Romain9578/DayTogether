@@ -134,4 +134,7 @@
         <item quantity="one">%d événement aujourd’hui</item>
         <item quantity="other">%d événements aujourd’hui</item>
     </plurals>
+    <string name="reminder_schedule_failed_title">Événement enregistré</string>
+    <string name="reminder_schedule_failed_message">Le rappel n’a pas pu être programmé. Vous pouvez réessayer sans enregistrer à nouveau l’événement.</string>
+    <string name="reminder_schedule_retry">Reprogrammer le rappel</string>
 </resources>

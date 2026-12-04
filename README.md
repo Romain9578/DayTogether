@@ -27,13 +27,13 @@ La gestion des checklists a été validée manuellement par l’utilisateur sur 
 
 Le calendrier charge les jours fériés de France métropolitaine pour l’année affichée depuis l’[API officielle](https://calendrier.api.gouv.fr/jours-feries/). Un losange les distingue des événements personnels. La date sélectionnée affiche le nom officiel du jour férié, tel que fourni en français par l’API. Les événements personnels restent visibles le même jour. Les filtres de profils et de catégories s’appliquent aux événements personnels.
 
-L’option **Afficher les jours fériés français** dans **Paramètres** est activée par défaut. Une année récupérée reste consultable hors connexion. Le cache Room est réutilisé pendant 30 jours avant une tentative d’actualisation, et les données déjà présentes restent disponibles en cas d’échec. Sans cache ni réponse valide, le calendrier propose de réessayer.
+L’option **Afficher les jours fériés français** dans **Paramètres** est activée par défaut. Une année récupérée reste consultable hors connexion. Le cache Room est réutilisé pendant 30 jours avant une tentative d’actualisation, et les données déjà présentes restent disponibles en cas d’échec. Sans cache ni réponse valide, le calendrier propose de réessayer. Une erreur de lecture du cache produit le même état. Si certaines dates du cache sont invalides, les dates valides restent consultables pendant la tentative d’actualisation.
 
 Sur l’émulateur Android, l’utilisateur a validé l’affichage des jours fériés en 2026 et 2027, leur marqueur distinct, le maintien des événements personnels, l’indépendance des filtres de profils, le réglage d’affichage et la consultation en mode avion. La persistance après redémarrage reste à vérifier. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
 
 ### Rappels d’événements
 
-Le formulaire propose un rappel à l’heure de l’événement ou 5, 15, 30 minutes, 1 heure ou 1 jour avant. Le choix apparaît dans les détails. La notification affiche le titre, la date, l’heure et le profil, et ouvre directement les détails de l’événement.
+Le formulaire propose un rappel à l’heure de l’événement ou 5, 15, 30 minutes, 1 heure ou 1 jour avant. Le choix apparaît dans les détails. La notification affiche le titre, la date, l’heure et le profil. Si un formulaire est ouvert, l’événement indiqué attend la fermeture du formulaire. Une notification concernant un événement supprimé est ignorée. Si la programmation échoue après l’enregistrement, un message permet de réessayer sans enregistrer une deuxième fois.
 
 Dans **Paramètres → Notifications**, l’utilisateur peut autoriser les notifications et gérer l’accès aux alarmes exactes. Sans cet accès, Android peut retarder le rappel. DayTogether remet en place les rappels futurs après le redémarrage du téléphone et les actualise lors des modifications d’événements. Un rappel déjà dépassé au moment de la programmation est ignoré. Les restrictions Android, dont l’arrêt forcé de l’application et le blocage des notifications, peuvent empêcher la réception.
 
@@ -101,3 +101,13 @@ Après création des données témoins et autorisation d’exécuter les tests, 
 ```
 
 Après le test, ouvrir l’application normale pour vérifier la conservation des données témoins.
+
+### Validation du 4 décembre 2026
+
+Les rapports de cette validation indiquent 28 tests unitaires et 5 tests instrumentés isolés réussis. L’utilisateur a vérifié manuellement la conservation des profils, événements, checklists et tâches après fermeture de l’application, redémarrage de l’émulateur et exécution des tests instrumentés isolés.
+
+Après les corrections de l’audit de `46f7797`, la compilation debug a réussi et les nouveaux rapports indiquent 40 tests unitaires et 5 tests instrumentés isolés réussis. Les détails et les essais de relance figurent dans [AI_LOG.md](AI_LOG.md).
+
+Après installation des corrections, l’utilisateur a confirmé le 4 décembre 2026 la conservation des profils, événements et checklists, avec une progression toujours affichée à 33 % pour la checklist vérifiée. Les jours fériés s’affichaient correctement. Après activation des permissions Android, une notification a été reçue. Le clic a préservé le brouillon en cours et les détails de l’événement se sont ouverts automatiquement après sa fermeture volontaire.
+
+Le dialogue de réessai en cas d’échec de programmation d’un rappel reste à vérifier visuellement.

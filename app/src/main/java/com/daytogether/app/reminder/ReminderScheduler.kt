@@ -63,21 +63,26 @@ object ReminderScheduler {
             channel?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    suspend fun synchronizeEvent(context: Context, id: Long) = withContext(Dispatchers.IO) {
+    suspend fun synchronizeEvent(context: Context, id: Long): ReminderScheduleResult = withContext(Dispatchers.IO) {
         mutex.withLock {
             try {
-                cancelAlarms(context, id)
-                NotificationManagerCompat.from(context).cancel(id.toString(), 0)
                 val event = EventRepository(context).events.first().firstOrNull { it.id == id }
-                if (event == null) {
+                val result = if (event == null) {
                     delivered(context).edit().remove(id.toString()).apply()
+                    ReminderScheduleResult.NotNeeded
                 } else {
                     scheduleFuture(context, event)
                 }
+                if (result == ReminderScheduleResult.NotNeeded) cancelAlarms(context, id)
+                if (result != ReminderScheduleResult.Failed) {
+                    NotificationManagerCompat.from(context).cancel(id.toString(), 0)
+                }
+                result
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
                 Log.w("DayTogetherReminder", "Could not synchronize reminder", failure)
+                ReminderScheduleResult.Failed
             }
         }
     }
@@ -92,22 +97,27 @@ object ReminderScheduler {
         }
     }
 
-    private fun scheduleFuture(context: Context, event: Event) {
-        val trigger = event.input.futureReminder(ZoneId.systemDefault(), Instant.now())?.toEpochMilli() ?: return
-        if (delivered(context).getLong(event.id.toString(), Long.MIN_VALUE) == trigger) return
+    private fun scheduleFuture(context: Context, event: Event): ReminderScheduleResult {
+        val trigger = event.input.futureReminder(ZoneId.systemDefault(), Instant.now())?.toEpochMilli()
+            ?: return ReminderScheduleResult.NotNeeded
+        if (delivered(context).getLong(event.id.toString(), Long.MIN_VALUE) == trigger) {
+            return ReminderScheduleResult.NotNeeded
+        }
         val manager = context.getSystemService(AlarmManager::class.java)
-        // The inexact alarm survives revocation of exact-alarm access on Android 12+.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            scheduleFallback(context, manager, event.id, trigger)
-        }
-        if (canScheduleExact(context)) {
-            try {
-                val exact = requireNotNull(alarmIntent(context, event.id, ACTION_EXACT, trigger))
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, exact)
-            } catch (_: SecurityException) {
-                scheduleFallback(context, manager, event.id, trigger)
+        val exact: (() -> Unit)? = if (canScheduleExact(context)) {
+            {
+                val pending = requireNotNull(alarmIntent(context, event.id, ACTION_EXACT, trigger))
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pending)
             }
-        }
+        } else null
+
+        return scheduleReminderAlarm(
+            exact = exact,
+            inexact = { scheduleFallback(context, manager, event.id, trigger) },
+            // The inexact alarm survives revocation of exact-alarm access on Android 12+.
+            keepBackup = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+            onFailure = { Log.w("DayTogetherReminder", "Could not schedule alarm", it) }
+        )
     }
 
     private fun scheduleFallback(context: Context, manager: AlarmManager, id: Long, trigger: Long) {
