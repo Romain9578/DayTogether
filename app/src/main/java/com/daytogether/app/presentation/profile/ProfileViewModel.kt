@@ -2,6 +2,7 @@ package com.daytogether.app.presentation.profile
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.data.repository.ProfileRepository
@@ -11,12 +12,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ProfileDraft(val id: Long?, val name: String, val color: Int) {
     val isValid: Boolean
         get() = name.isNotBlank() && name.length <= Profile.MAX_NAME_LENGTH
+}
+
+internal fun SavedStateHandle.restoreProfileState() = ProfileUiState(
+    draft = get<ArrayList<String>>("profileDraft")?.takeIf { it.size == 3 }?.let { fields ->
+        fields[2].toIntOrNull()?.let { color -> ProfileDraft(fields[0].toLongOrNull(), fields[1], color) }
+    }
+)
+
+internal fun SavedStateHandle.saveProfileState(previous: ProfileUiState, next: ProfileUiState) {
+    if (previous.draft != next.draft) {
+        this["profileDraft"] = next.draft?.let {
+            arrayListOf(it.id?.toString().orEmpty(), it.name, it.color.toString())
+        }
+    }
 }
 
 data class ProfileUiState(
@@ -31,19 +45,29 @@ data class ProfileUiState(
     val actionFailed: Boolean = false
 )
 
-class ProfileViewModel(application: Application) : AndroidViewModel(application) {
+class ProfileViewModel(
+    application: Application,
+    private val savedState: SavedStateHandle
+) : AndroidViewModel(application) {
     private val repository = ProfileRepository(application)
-    private val mutableUiState = MutableStateFlow(ProfileUiState())
+    private val mutableUiState = MutableStateFlow(savedState.restoreProfileState())
     val uiState: StateFlow<ProfileUiState> = mutableUiState.asStateFlow()
+
+    private fun updateState(transform: (ProfileUiState) -> ProfileUiState) {
+        val previous = mutableUiState.value
+        val next = transform(previous)
+        savedState.saveProfileState(previous, next)
+        mutableUiState.value = next
+    }
 
     init {
         viewModelScope.launch {
             repository.profiles.combine(repository.linkedProfileIds) { profiles, linkedIds ->
                 profiles to linkedIds
             }
-                .catch { mutableUiState.update { it.copy(loading = false, loadFailed = true) } }
+                .catch { updateState { it.copy(loading = false, loadFailed = true) } }
                 .collect { (profiles, linkedIds) ->
-                    mutableUiState.update { state ->
+                    updateState { state ->
                         state.copy(
                             profiles = profiles,
                             linkedProfileIds = linkedIds,
@@ -58,22 +82,22 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     fun openEditor(profile: Profile?, defaultColor: Int) {
         if (uiState.value.busy) return
         val draft = ProfileDraft(profile?.id, profile?.name.orEmpty(), profile?.color ?: defaultColor)
-        mutableUiState.update { it.copy(draft = draft, actionFailed = false) }
+        updateState { it.copy(draft = draft, actionFailed = false) }
     }
 
     fun changeName(name: String) {
         if (name.length <= Profile.MAX_NAME_LENGTH) {
-            mutableUiState.update { it.copy(draft = it.draft?.copy(name = name), actionFailed = false) }
+            updateState { it.copy(draft = it.draft?.copy(name = name), actionFailed = false) }
         }
     }
 
     fun changeColor(color: Int) {
-        mutableUiState.update { it.copy(draft = it.draft?.copy(color = color), actionFailed = false) }
+        updateState { it.copy(draft = it.draft?.copy(color = color), actionFailed = false) }
     }
 
     fun requestDeletion(profile: Profile) {
         if (uiState.value.busy) return
-        mutableUiState.update {
+        updateState {
             it.copy(
                 pendingDeletion = profile,
                 deletionBlocked = profile.id in it.linkedProfileIds,
@@ -84,7 +108,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     fun dismissDialog() {
         if (uiState.value.busy) return
-        mutableUiState.update { it.copy(draft = null, pendingDeletion = null, deletionBlocked = false, actionFailed = false) }
+        updateState { it.copy(draft = null, pendingDeletion = null, deletionBlocked = false, actionFailed = false) }
     }
 
     fun save() {
@@ -105,18 +129,18 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     private fun runAction(action: suspend () -> Boolean) {
         if (uiState.value.busy) return
-        mutableUiState.update { it.copy(busy = true, actionFailed = false) }
+        updateState { it.copy(busy = true, actionFailed = false) }
         viewModelScope.launch {
             try {
                 if (action()) {
-                    mutableUiState.update { it.copy(busy = false, draft = null, pendingDeletion = null) }
+                    updateState { it.copy(busy = false, draft = null, pendingDeletion = null) }
                 } else {
-                    mutableUiState.update { it.copy(busy = false, deletionBlocked = true) }
+                    updateState { it.copy(busy = false, deletionBlocked = true) }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                mutableUiState.update { it.copy(busy = false, actionFailed = true) }
+                updateState { it.copy(busy = false, actionFailed = true) }
             }
         }
     }

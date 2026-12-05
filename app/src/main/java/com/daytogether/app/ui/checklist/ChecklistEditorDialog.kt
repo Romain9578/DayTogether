@@ -2,7 +2,6 @@ package com.daytogether.app.ui.checklist
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -21,7 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.daytogether.app.R
 import com.daytogether.app.data.model.Event
-import com.daytogether.app.ui.components.FormColumn
+import com.daytogether.app.ui.components.FormDialog
 import com.daytogether.app.presentation.checklist.ChecklistDialog
 import com.daytogether.app.presentation.checklist.ChecklistUiState
 import com.daytogether.app.presentation.checklist.ChecklistViewModel
@@ -49,57 +48,56 @@ internal fun ChecklistEditorDialog(
         is ChecklistDialog.DeleteList -> true
     }
 
-    AlertDialog(
+    FormDialog(
+        expandInLandscape = dialog !is ChecklistDialog.DeleteList,
         onDismissRequest = { viewModel.showDialog(null) },
         title = { Text(stringResource(title)) },
         text = {
-            FormColumn {
-                when (dialog) {
-                    is ChecklistDialog.EditList -> {
-                        OutlinedTextField(
-                            value = dialog.title,
-                            onValueChange = { viewModel.showDialog(dialog.copy(title = it)) },
-                            label = { Text(stringResource(R.string.checklist_title)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            enabled = enabled
-                        )
-                        var open by remember { mutableStateOf(false) }
-                        val family = stringResource(R.string.checklist_family)
-                        val owner = state.profiles.firstOrNull { it.id == dialog.profileId }?.name
-                        Box {
-                            OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.event_profile_value, owner ?: family))
-                            }
-                            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                                DropdownMenuItem(text = { Text(family) }, onClick = {
-                                    viewModel.showDialog(dialog.copy(profileId = null))
-                                    open = false
-                                })
-                                state.profiles.forEach { profile ->
-                                    DropdownMenuItem(text = { Text(profile.name) }, onClick = {
-                                        viewModel.showDialog(dialog.copy(profileId = profile.id))
-                                        open = false
-                                    })
-                                }
-                            }
-                        }
-                        ChecklistEventPicker(events, dialog.eventId, enabled) { id ->
-                            viewModel.showDialog(dialog.copy(eventId = id))
-                        }
-                    }
-                    is ChecklistDialog.EditItem -> OutlinedTextField(
-                        value = dialog.text,
-                        onValueChange = { viewModel.showDialog(dialog.copy(text = it)) },
-                        label = { Text(stringResource(R.string.checklist_item_text)) },
+            when (dialog) {
+                is ChecklistDialog.EditList -> {
+                    OutlinedTextField(
+                        value = dialog.title,
+                        onValueChange = { viewModel.showDialog(dialog.copy(title = it)) },
+                        label = { Text(stringResource(R.string.checklist_title)) },
                         modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
                         enabled = enabled
                     )
-                    is ChecklistDialog.DeleteList -> Text(stringResource(R.string.checklist_delete_message, dialog.title))
+                    var open by remember { mutableStateOf(false) }
+                    val family = stringResource(R.string.checklist_family)
+                    val owner = state.profiles.firstOrNull { it.id == dialog.profileId }?.name
+                    Box {
+                        OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.event_profile_value, owner ?: family))
+                        }
+                        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                            DropdownMenuItem(text = { Text(family) }, onClick = {
+                                viewModel.showDialog(dialog.copy(profileId = null))
+                                open = false
+                            })
+                            state.profiles.forEach { profile ->
+                                DropdownMenuItem(text = { Text(profile.name) }, onClick = {
+                                    viewModel.showDialog(dialog.copy(profileId = profile.id))
+                                    open = false
+                                })
+                            }
+                        }
+                    }
+                    ChecklistEventPicker(events, dialog.eventId, enabled) { id ->
+                        viewModel.showDialog(dialog.copy(eventId = id))
+                    }
                 }
-                if (state.actionFailed) {
-                    Text(stringResource(R.string.profile_action_failed), color = MaterialTheme.colorScheme.error)
-                }
+                is ChecklistDialog.EditItem -> OutlinedTextField(
+                    value = dialog.text,
+                    onValueChange = { viewModel.showDialog(dialog.copy(text = it)) },
+                    label = { Text(stringResource(R.string.checklist_item_text)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = enabled
+                )
+                is ChecklistDialog.DeleteList -> Text(stringResource(R.string.checklist_delete_message, dialog.title))
+            }
+            if (state.actionFailed) {
+                Text(stringResource(R.string.profile_action_failed), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {

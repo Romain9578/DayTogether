@@ -119,3 +119,13 @@ Le dialogue de réessai en cas d’échec de programmation d’un rappel reste �
 Le 4 décembre 2026, l’utilisateur a confirmé la conservation des données après la migration Room 5 → 6, puis après redémarrage et exécution des tests instrumentés isolés. Il a validé l’association de checklists existantes, l’accès direct aux tâches depuis les détails d’un événement, l’actualisation de la progression de 33 % à 67 %, l’association de plusieurs checklists, leur dissociation manuelle et la conservation des checklists et de leurs tâches après suppression de l’événement associé.
 
 Les rapports Gradle du 4 décembre indiquent **42 tests unitaires** et **6 tests instrumentés isolés** réussis, avec zéro échec et zéro test ignoré. Le rapport instrumenté inclut le test de migration 5 → 6.
+
+## Finition des formulaires et restauration de l’état
+
+En portrait, les formulaires d’événement, de profil, de checklist et de tâche conservent leur dialogue avec des champs défilants et des boutons fixes. En paysage, ils occupent tout l’écran. Le titre, les champs et les boutons défilent ensemble dans l’espace disponible au-dessus du clavier. Le sélecteur de date peut aussi défiler lorsque la hauteur disponible est réduite.
+
+Android peut restaurer les brouillons de création et de modification, les filtres de profils et de catégorie, ainsi que l’ouverture différée d’un rappel après recréation du processus. Cette restauration repose sur l’état sauvegardé de l’activité et de la navigation. Les brouillons restent temporaires. Après une fermeture forcée ou un retrait de la tâche des applications récentes, leur récupération n’est pas garantie.
+
+La compilation debug et les **45 tests unitaires** ont réussi après la correction du formulaire en paysage. Le test manuel avait confirmé le bon fonctionnement du portrait avant la correction. Le rendu avec le clavier ouvert dans les deux orientations et la restauration après une interruption réelle du processus restent à vérifier sur appareil.
+
+L’icône adaptative DayTogether représente un calendrier avec un cœur et comporte une variante monochrome pour les lanceurs compatibles.

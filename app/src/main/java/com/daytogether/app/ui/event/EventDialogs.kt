@@ -40,7 +40,7 @@ import com.daytogether.app.data.model.EventInput
 import com.daytogether.app.data.model.EventReminder
 import com.daytogether.app.presentation.event.EventUiState
 import com.daytogether.app.presentation.event.EventViewModel
-import com.daytogether.app.ui.components.FormColumn
+import com.daytogether.app.ui.components.FormDialog
 import com.daytogether.app.ui.checklist.ChecklistProgress
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -166,7 +166,9 @@ private fun EventEditorDialog(state: EventUiState, input: EventInput, viewModel:
                     ) { Text(stringResource(R.string.event_choose)) }
                 },
                 dismissButton = { CancelButton(true) { picker = "" } }
-            ) { DatePicker(dateState) }
+            ) {
+                DatePicker(dateState, modifier = Modifier.verticalScroll(rememberScrollState()))
+            }
         }
         "time" -> {
             val time = rememberTimePickerState(
@@ -189,48 +191,46 @@ private fun EventEditorDialog(state: EventUiState, input: EventInput, viewModel:
                 dismissButton = { CancelButton(true) { picker = "" } }
             )
         }
-        else -> AlertDialog(
+        else -> FormDialog(
             onDismissRequest = viewModel::dismiss,
             title = {
                 Text(stringResource(if (state.editor?.id == null) R.string.event_add else R.string.event_edit))
             },
             text = {
-                FormColumn {
-                    OutlinedTextField(
-                        input.title, { viewModel.changeInput(input.copy(title = it)) },
-                        modifier = Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
-                        label = { Text(stringResource(R.string.event_title)) }
-                    )
-                    OutlinedTextField(
-                        input.description, { viewModel.changeInput(input.copy(description = it)) },
-                        modifier = Modifier.fillMaxWidth(), enabled = enabled, minLines = 2,
-                        label = { Text(stringResource(R.string.event_description)) }
-                    )
-                    val date = input.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-                    OutlinedButton(onClick = { picker = "date" }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.event_date_value, date))
-                    }
-                    val time = input.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
-                    OutlinedButton(onClick = { picker = "time" }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.event_time_value, time))
-                    }
-                    val profileName = state.profiles.firstOrNull { it.id == input.profileId }?.name
-                        ?: stringResource(R.string.event_choose_profile)
-                    EventMenu(
-                        stringResource(R.string.event_profile_value, profileName),
-                        enabled && state.profiles.isNotEmpty(),
-                        state.profiles, { it.name }
-                    ) { viewModel.changeInput(input.copy(profileId = it.id)) }
-                    EventMenu(
-                        stringResource(R.string.event_category_value, stringResource(input.category.label)),
-                        enabled, EventCategory.entries, { stringResource(it.label) }
-                    ) { viewModel.changeInput(input.copy(category = it)) }
-                    EventMenu(
-                        stringResource(R.string.reminder_value, stringResource(input.reminder.label)),
-                        enabled, EventReminder.entries, { stringResource(it.label) }
-                    ) { viewModel.changeInput(input.copy(reminder = it)) }
-                    if (state.actionFailed) EventActionError()
+                OutlinedTextField(
+                    input.title, { viewModel.changeInput(input.copy(title = it)) },
+                    modifier = Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
+                    label = { Text(stringResource(R.string.event_title)) }
+                )
+                OutlinedTextField(
+                    input.description, { viewModel.changeInput(input.copy(description = it)) },
+                    modifier = Modifier.fillMaxWidth(), enabled = enabled, minLines = 2,
+                    label = { Text(stringResource(R.string.event_description)) }
+                )
+                val date = input.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+                OutlinedButton(onClick = { picker = "date" }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.event_date_value, date))
                 }
+                val time = input.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+                OutlinedButton(onClick = { picker = "time" }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.event_time_value, time))
+                }
+                val profileName = state.profiles.firstOrNull { it.id == input.profileId }?.name
+                    ?: stringResource(R.string.event_choose_profile)
+                EventMenu(
+                    stringResource(R.string.event_profile_value, profileName),
+                    enabled && state.profiles.isNotEmpty(),
+                    state.profiles, { it.name }
+                ) { viewModel.changeInput(input.copy(profileId = it.id)) }
+                EventMenu(
+                    stringResource(R.string.event_category_value, stringResource(input.category.label)),
+                    enabled, EventCategory.entries, { stringResource(it.label) }
+                ) { viewModel.changeInput(input.copy(category = it)) }
+                EventMenu(
+                    stringResource(R.string.reminder_value, stringResource(input.reminder.label)),
+                    enabled, EventReminder.entries, { stringResource(it.label) }
+                ) { viewModel.changeInput(input.copy(reminder = it)) }
+                if (state.actionFailed) EventActionError()
             },
             confirmButton = {
                 Button(onClick = viewModel::save, enabled = enabled && input.isValid && hasProfile) {

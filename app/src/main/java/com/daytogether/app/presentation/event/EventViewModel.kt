@@ -2,15 +2,18 @@ package com.daytogether.app.presentation.event
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.daytogether.app.data.model.Event
 import com.daytogether.app.data.model.EventCategory
 import com.daytogether.app.data.model.EventInput
+import com.daytogether.app.data.model.EventReminder
 import com.daytogether.app.data.model.Profile
 import com.daytogether.app.data.repository.EventRepository
 import com.daytogether.app.data.repository.ProfileRepository
 import com.daytogether.app.reminder.ReminderScheduleResult
 import com.daytogether.app.reminder.ReminderScheduler
+import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
@@ -19,10 +22,60 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class EventEditor(val id: Long?, val input: EventInput)
+
+internal fun SavedStateHandle.restoreEventState(): EventUiState = EventUiState(
+    filters = EventFilters(
+        profileIds = get<LongArray>("filterProfiles")?.toSet().orEmpty(),
+        category = get<String>("filterCategory").toEventCategory()
+    ),
+    selectedId = get<Long>("selectedEvent"),
+    pendingReminderId = get<Long>("pendingReminder"),
+    editor = get<ArrayList<String>>("eventDraft")?.toEventEditor()
+)
+
+internal fun SavedStateHandle.saveEventState(previous: EventUiState, next: EventUiState) {
+    if (previous.filters != next.filters) {
+        this["filterProfiles"] = next.filters.profileIds.toLongArray()
+        this["filterCategory"] = next.filters.category?.name
+    }
+    if (previous.selectedId != next.selectedId) this["selectedEvent"] = next.selectedId
+    if (previous.pendingReminderId != next.pendingReminderId) this["pendingReminder"] = next.pendingReminderId
+    if (previous.editor != next.editor) {
+        this["eventDraft"] = next.editor?.let { (id, input) ->
+            arrayListOf(
+                id?.toString().orEmpty(), input.date.toString(), input.time.toString(),
+                input.title, input.description, input.profileId?.toString().orEmpty(),
+                input.category.name, input.reminder.minutesBefore.toString()
+            )
+        }
+    }
+}
+
+private fun String?.toEventCategory(): EventCategory? =
+    EventCategory.entries.firstOrNull { it.name == this }
+
+private fun List<String>.toEventEditor(): EventEditor? {
+    if (size != 8) return null
+    return try {
+        EventEditor(
+            id = this[0].toLongOrNull(),
+            input = EventInput(
+                date = LocalDate.parse(this[1]),
+                time = LocalTime.parse(this[2]),
+                title = this[3],
+                description = this[4],
+                profileId = this[5].toLongOrNull(),
+                category = this[6].toEventCategory() ?: EventCategory.Other,
+                reminder = EventReminder.fromMinutes(this[7].toIntOrNull() ?: -1)
+            )
+        )
+    } catch (_: DateTimeException) {
+        null
+    }
+}
 
 data class EventUiState(
     val events: List<Event> = emptyList(),
@@ -56,20 +109,30 @@ data class EventUiState(
     }
 }
 
-class EventViewModel(application: Application) : AndroidViewModel(application) {
+class EventViewModel(
+    application: Application,
+    private val savedState: SavedStateHandle
+) : AndroidViewModel(application) {
     private val app = application
     private val repository = EventRepository(application)
     private val profileRepository = ProfileRepository(application)
-    private val mutableUiState = MutableStateFlow(EventUiState())
+    private val mutableUiState = MutableStateFlow(savedState.restoreEventState())
     val uiState: StateFlow<EventUiState> = mutableUiState.asStateFlow()
+
+    private fun updateState(transform: (EventUiState) -> EventUiState) {
+        val previous = mutableUiState.value
+        val next = transform(previous)
+        savedState.saveEventState(previous, next)
+        mutableUiState.value = next
+    }
 
     init {
         viewModelScope.launch {
             repository.events.combine(profileRepository.profiles) { events, profiles -> events to profiles }
-                .catch { mutableUiState.update { it.copy(loading = false, loadFailed = true).openPendingReminder() } }
+                .catch { updateState { it.copy(loading = false, loadFailed = true).openPendingReminder() } }
                 .collect { (events, profiles) ->
                     val availableIds = profiles.map { it.id }.toSet()
-                    mutableUiState.update { state ->
+                    updateState { state ->
                         state.copy(
                             events = events,
                             profiles = profiles,
@@ -82,26 +145,26 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleFilterProfile(id: Long) {
-        mutableUiState.update { state ->
+        updateState { state ->
             if (state.profiles.any { it.id == id }) state.copy(filters = state.filters.toggleProfile(id))
             else state
         }
     }
 
     fun showAllProfiles() {
-        mutableUiState.update { it.copy(filters = it.filters.copy(profileIds = emptySet())) }
+        updateState { it.copy(filters = it.filters.copy(profileIds = emptySet())) }
     }
 
     fun filterByCategory(category: EventCategory?) {
-        mutableUiState.update { it.copy(filters = it.filters.copy(category = category)) }
+        updateState { it.copy(filters = it.filters.copy(category = category)) }
     }
 
     fun resetFilters() {
-        mutableUiState.update { it.resetFilters() }
+        updateState { it.resetFilters() }
     }
 
     fun create(date: LocalDate) {
-        mutableUiState.update { state ->
+        updateState { state ->
             val profile = state.profiles.firstOrNull()
             if (profile == null) state.copy(needsProfile = true)
             else state.copy(
@@ -111,27 +174,27 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showDetails(event: Event) {
-        mutableUiState.update { it.copy(selectedId = event.id) }
+        updateState { it.copy(selectedId = event.id) }
     }
 
     fun openReminderEvent(id: Long) {
-        mutableUiState.update { it.requestReminder(id) }
+        updateState { it.requestReminder(id) }
     }
 
     fun edit(event: Event) {
-        mutableUiState.update { it.copy(editor = EventEditor(event.id, event.input), actionFailed = false) }
+        updateState { it.copy(editor = EventEditor(event.id, event.input), actionFailed = false) }
     }
 
     fun changeInput(input: EventInput) {
-        mutableUiState.update { it.copy(editor = it.editor?.copy(input = input), actionFailed = false) }
+        updateState { it.copy(editor = it.editor?.copy(input = input), actionFailed = false) }
     }
 
     fun requestDeletion() {
-        mutableUiState.update { it.copy(confirmingDelete = true, actionFailed = false) }
+        updateState { it.copy(confirmingDelete = true, actionFailed = false) }
     }
 
     fun dismiss() {
-        mutableUiState.update {
+        updateState {
             when {
                 it.busy -> it
                 it.editor != null -> it.copy(editor = null, actionFailed = false)
@@ -159,7 +222,7 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dismissReminderWarning() {
-        mutableUiState.update {
+        updateState {
             if (it.busy) it else it.copy(reminderFailureId = null).openPendingReminder()
         }
     }
@@ -175,11 +238,11 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun runAction(action: suspend () -> Long?) {
         if (uiState.value.busy) return
-        mutableUiState.update { it.copy(busy = true, actionFailed = false) }
+        updateState { it.copy(busy = true, actionFailed = false) }
         viewModelScope.launch {
             try {
                 val failedReminderId = action()
-                mutableUiState.update {
+                updateState {
                     it.copy(
                         busy = false, editor = null, selectedId = null,
                         confirmingDelete = false, reminderFailureId = failedReminderId
@@ -188,7 +251,7 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                mutableUiState.update { it.copy(busy = false, actionFailed = true) }
+                updateState { it.copy(busy = false, actionFailed = true) }
             }
         }
     }

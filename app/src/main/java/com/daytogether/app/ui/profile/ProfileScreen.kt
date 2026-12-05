@@ -44,7 +44,7 @@ import com.daytogether.app.data.model.Profile
 import com.daytogether.app.presentation.profile.ProfileDraft
 import com.daytogether.app.presentation.profile.ProfileViewModel
 import com.daytogether.app.ui.components.EntryActions
-import com.daytogether.app.ui.components.FormColumn
+import com.daytogether.app.ui.components.FormDialog
 import com.daytogether.app.ui.components.InformationCard
 import com.daytogether.app.ui.components.ScreenContent
 
@@ -189,57 +189,55 @@ private fun ProfileEditor(
     onSave: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    FormDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (draft.id == null) R.string.profile_add else R.string.profile_edit)) },
         text = {
-            FormColumn {
-                OutlinedTextField(
-                    value = draft.name,
-                    onValueChange = onNameChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.profile_name)) },
-                    supportingText = {
-                        Text(stringResource(R.string.profile_name_limit, Profile.MAX_NAME_LENGTH))
-                    },
-                    singleLine = true,
-                    enabled = !busy,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-                )
-                Text(stringResource(R.string.profile_color), style = MaterialTheme.typography.titleSmall)
-                Column(
-                    Modifier.selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    profileColors.chunked(4).forEach { colors ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            colors.forEach { option ->
-                                val selected = option.argb == draft.color
-                                val label = stringResource(option.label)
-                                Box(
-                                    modifier = Modifier.size(48.dp)
-                                        .selectable(selected, enabled = !busy, role = Role.RadioButton) {
-                                            onColorChange(option.argb)
-                                        }
-                                        .semantics { contentDescription = label },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Surface(
-                                        modifier = Modifier.size(34.dp),
-                                        shape = CircleShape,
-                                        color = Color(option.argb),
-                                        border = BorderStroke(
-                                            if (selected) 3.dp else 1.dp,
-                                            if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
-                                        )
-                                    ) {}
-                                }
+            OutlinedTextField(
+                value = draft.name,
+                onValueChange = onNameChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.profile_name)) },
+                supportingText = {
+                    Text(stringResource(R.string.profile_name_limit, Profile.MAX_NAME_LENGTH))
+                },
+                singleLine = true,
+                enabled = !busy,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+            )
+            Text(stringResource(R.string.profile_color), style = MaterialTheme.typography.titleSmall)
+            Column(
+                Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                profileColors.chunked(4).forEach { colors ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        colors.forEach { option ->
+                            val selected = option.argb == draft.color
+                            val label = stringResource(option.label)
+                            Box(
+                                modifier = Modifier.size(48.dp)
+                                    .selectable(selected, enabled = !busy, role = Role.RadioButton) {
+                                        onColorChange(option.argb)
+                                    }
+                                    .semantics { contentDescription = label },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(34.dp),
+                                    shape = CircleShape,
+                                    color = Color(option.argb),
+                                    border = BorderStroke(
+                                        if (selected) 3.dp else 1.dp,
+                                        if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
+                                    )
+                                ) {}
                             }
                         }
                     }
                 }
-                if (actionFailed) ActionError()
             }
+            if (actionFailed) ActionError()
         },
         confirmButton = {
             Button(onClick = onSave, enabled = draft.isValid && !busy) {

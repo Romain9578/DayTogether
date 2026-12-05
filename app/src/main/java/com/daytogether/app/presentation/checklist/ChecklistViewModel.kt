@@ -2,6 +2,7 @@ package com.daytogether.app.presentation.checklist
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.daytogether.app.data.model.Checklist
 import com.daytogether.app.data.model.ChecklistItem
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface ChecklistDialog {
@@ -26,6 +26,37 @@ sealed interface ChecklistDialog {
     ) : ChecklistDialog
     data class EditItem(val checklistId: Long, val id: Long?, val text: String) : ChecklistDialog
     data class DeleteList(val id: Long, val title: String) : ChecklistDialog
+}
+
+internal fun SavedStateHandle.restoreChecklistState() = ChecklistUiState(
+    selectedId = get<Long>("selectedChecklist"),
+    dialog = get<ArrayList<String>>("checklistDraft")?.let { fields ->
+        when {
+            fields.size == 5 && fields[0] == "list" -> ChecklistDialog.EditList(
+                fields[1].toLongOrNull(), fields[2], fields[3].toLongOrNull(), fields[4].toLongOrNull()
+            )
+            fields.size == 4 && fields[0] == "item" -> fields[1].toLongOrNull()?.let { checklistId ->
+                ChecklistDialog.EditItem(checklistId, fields[2].toLongOrNull(), fields[3])
+            }
+            else -> null
+        }
+    }
+)
+
+internal fun SavedStateHandle.saveChecklistState(previous: ChecklistUiState, next: ChecklistUiState) {
+    if (previous.selectedId != next.selectedId) this["selectedChecklist"] = next.selectedId
+    if (previous.dialog != next.dialog) {
+        this["checklistDraft"] = when (val dialog = next.dialog) {
+            is ChecklistDialog.EditList -> arrayListOf(
+                "list", dialog.id?.toString().orEmpty(), dialog.title,
+                dialog.profileId?.toString().orEmpty(), dialog.eventId?.toString().orEmpty()
+            )
+            is ChecklistDialog.EditItem -> arrayListOf(
+                "item", dialog.checklistId.toString(), dialog.id?.toString().orEmpty(), dialog.text
+            )
+            else -> null
+        }
+    }
 }
 
 data class ChecklistUiState(
@@ -41,28 +72,38 @@ data class ChecklistUiState(
     val selected: Checklist? get() = lists.firstOrNull { it.id == selectedId }
 }
 
-class ChecklistViewModel(application: Application) : AndroidViewModel(application) {
+class ChecklistViewModel(
+    application: Application,
+    private val savedState: SavedStateHandle
+) : AndroidViewModel(application) {
     private val repository = ChecklistRepository(application)
     private val profiles = ProfileRepository(application).profiles
-    private val mutableUiState = MutableStateFlow(ChecklistUiState())
+    private val mutableUiState = MutableStateFlow(savedState.restoreChecklistState())
     val uiState: StateFlow<ChecklistUiState> = mutableUiState.asStateFlow()
+
+    private fun updateState(transform: (ChecklistUiState) -> ChecklistUiState) {
+        val previous = mutableUiState.value
+        val next = transform(previous)
+        savedState.saveChecklistState(previous, next)
+        mutableUiState.value = next
+    }
 
     init {
         viewModelScope.launch {
             repository.checklists.combine(profiles) { lists, profiles -> lists to profiles }
-                .catch { mutableUiState.update { it.copy(loading = false, loadFailed = true) } }
+                .catch { updateState { it.copy(loading = false, loadFailed = true) } }
                 .collect { (lists, profiles) ->
-                    mutableUiState.update { it.copy(lists = lists, profiles = profiles, loading = false) }
+                    updateState { it.copy(lists = lists, profiles = profiles, loading = false) }
                 }
         }
     }
 
     fun select(id: Long?) {
-        if (!uiState.value.busy) mutableUiState.update { it.copy(selectedId = id, actionFailed = false) }
+        if (!uiState.value.busy) updateState { it.copy(selectedId = id, actionFailed = false) }
     }
 
     fun showDialog(dialog: ChecklistDialog?) {
-        if (!uiState.value.busy) mutableUiState.update { it.copy(dialog = dialog, actionFailed = false) }
+        if (!uiState.value.busy) updateState { it.copy(dialog = dialog, actionFailed = false) }
     }
 
     fun confirmDialog() {
@@ -79,7 +120,7 @@ class ChecklistViewModel(application: Application) : AndroidViewModel(applicatio
             }
             is ChecklistDialog.DeleteList -> runAction {
                 repository.deleteChecklist(dialog.id)
-                mutableUiState.update { it.copy(selectedId = it.selectedId.takeUnless { id -> id == dialog.id }) }
+                updateState { it.copy(selectedId = it.selectedId.takeUnless { id -> id == dialog.id }) }
             }
             null -> Unit
         }
@@ -90,15 +131,15 @@ class ChecklistViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun runAction(action: suspend () -> Unit) {
         if (uiState.value.busy) return
-        mutableUiState.update { it.copy(busy = true, actionFailed = false) }
+        updateState { it.copy(busy = true, actionFailed = false) }
         viewModelScope.launch {
             try {
                 action()
-                mutableUiState.update { it.copy(busy = false, dialog = null) }
+                updateState { it.copy(busy = false, dialog = null) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                mutableUiState.update { it.copy(busy = false, actionFailed = true) }
+                updateState { it.copy(busy = false, actionFailed = true) }
             }
         }
     }

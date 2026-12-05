@@ -334,3 +334,29 @@ L’utilisateur a confirmé les sept vérifications suivantes.
 ### Résultats des rapports existants
 
 Le rapport `testDebugUnitTest` du 4 décembre à 12 h 04 indique **42 tests réussis**. Le rapport `connectedInstrumentationAndroidTest` du 4 décembre à 12 h 18 indique **6 tests réussis**, dont `ChecklistEventMigrationTest`. Les deux rapports indiquent zéro échec et zéro test ignoré. Aucun test ni émulateur n’a été lancé pour cette mise à jour documentaire.
+
+## Finition de DayTogether depuis `28b98a7`
+
+### Demande
+
+Rendre l’action Enregistrer accessible avec le clavier ouvert, examiner les formulaires dans les deux orientations et la restauration des brouillons et des filtres, retirer les ressources inutilisées et le test d’addition, puis vérifier les traductions, les données fictives et l’icône.
+
+### Réalisation
+
+- Les formulaires d’événement, de profil, de checklist et de tâche partagent un dialogue Material 3 qui tient compte du clavier et des marges système. Les champs défilent et les actions occupent une zone séparée. Le sélecteur de date est défilant pour les fenêtres basses.
+- Les ViewModels sauvegardent dans `SavedStateHandle` les brouillons, les filtres, la checklist sélectionnée et le rappel différé. Une fermeture volontaire efface le brouillon. Une date de brouillon illisible est ignorée et les filtres restent restaurables.
+- Les icônes Android du modèle, les palettes inutilisées et le test d’addition ont été retirés. Les commentaires d’exemple ont été enlevés des règles de sauvegarde en conservant leur configuration effective. La base Room et ses migrations sont inchangées.
+
+### Vérifications et limites
+
+- `assembleDebug` et `testDebugUnitTest --rerun` ont affiché `BUILD SUCCESSFUL`. Le rapport indique 45 tests réussis, zéro échec et zéro test ignoré. Les quatre nouveaux cas vérifient la restauration groupée du brouillon d’événement, des filtres et du rappel différé, l’effacement après fermeture et réinitialisation, la restauration des brouillons de profil et de checklist avec leurs associations, et le traitement d’une date invalide.
+- La comparaison des ressources a relevé 128 entrées dans chaque langue, avec les mêmes identifiants, arguments de format et quantités de pluriels. La recherche dans les sources de production n’a relevé aucun texte factice ni mécanisme de préremplissage de Room. L’icône adaptative personnalisée est référencée pour les deux variantes d’icône du lanceur.
+- Les formulaires ont été revus dans le code pour les deux orientations. La vérification visuelle avec le clavier, y compris dans une fenêtre très basse, et la recréation réelle du processus restent à tester sur Android. Les tests unitaires reconstruisent l’état du ViewModel à partir d’un nouveau `SavedStateHandle`. Ils ne reproduisent pas l’arrêt réel du processus. Aucun émulateur ni test instrumenté n’a été lancé.
+
+## Correction des formulaires en paysage — 5 décembre 2026
+
+L’utilisateur a constaté en test manuel qu’avec le clavier ouvert en paysage, le formulaire de création d’événement affichait son titre et les boutons Annuler et Enregistrer, tandis que les champs disparaissaient. En portrait, le formulaire fonctionnait correctement.
+
+Après application des marges du clavier, le titre et les boutons fixes du dialogue Material 3 pouvaient prendre toute la hauteur disponible. Le dialogue partagé s’ouvre désormais en plein écran en paysage. Le titre, les champs et les boutons défilent ensemble au-dessus du clavier. La revue du code a confirmé que les éditeurs d’événement, de profil, de checklist et de tâche utilisent cette disposition. Le dialogue de portrait et la confirmation de suppression de checklist conservent leur présentation.
+
+`assembleDebug` et `testDebugUnitTest --rerun` ont affiché `BUILD SUCCESSFUL`. Le rapport indique 45 tests réussis, zéro échec et zéro test ignoré. Aucun émulateur ni test instrumenté n’a été lancé. Le rendu de la correction avec le clavier ouvert reste à confirmer sur appareil dans les deux orientations.
