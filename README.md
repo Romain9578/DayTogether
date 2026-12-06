@@ -1,131 +1,143 @@
 # DayTogether
 
-DayTogether est une application Android d’agenda familial réalisée dans le cadre d’un projet universitaire. Elle vise à réunir le planning et les listes de tâches de la famille dans une même application.
+**Agenda familial pour Android · Projet universitaire de Licence 3 Informatique**
 
-## Fonctionnalités prévues
+Un rendez-vous noté dans un calendrier et une liste de préparatifs conservée ailleurs sont difficiles à retrouver ensemble. DayTogether réunit les événements de la famille et les tâches qui les accompagnent. Les couleurs des profils permettent de repérer les rendez-vous de chacun, et les checklists rattachées à un événement permettent d’en suivre les préparatifs depuis sa fiche.
 
+## Aperçu de l’application
 
-## État du projet
+Les captures ont été réalisées dans DayTogether. Cliquer sur une image ouvre la capture en taille réelle.
 
-Le module Android `:app` propose cinq onglets Compose et Material 3. Le calendrier permet de parcourir les mois et de sélectionner un jour. L’onglet Profils permet de créer un profil, de choisir parmi huit couleurs pastel, de modifier le nom et la couleur, puis de supprimer le profil après confirmation. Chaque carte affiche les initiales et la couleur du profil. Les noms vides sont refusés et la saisie est limitée à 30 caractères. Les profils sont enregistrés localement dans Room et restent disponibles après fermeture de l’application.
+| Accueil | Calendrier mensuel | Profils |
+| :---: | :---: | :---: |
+| <a href="store/screenshots/01_accueil.png"><img src="store/screenshots/01_accueil.png" width="220" alt="Accueil dans DayTogether"></a> | <a href="store/screenshots/02_calendrier.png"><img src="store/screenshots/02_calendrier.png" width="220" alt="Calendrier mensuel dans DayTogether"></a> | <a href="store/screenshots/03_profils.png"><img src="store/screenshots/03_profils.png" width="220" alt="Profils dans DayTogether"></a> |
 
-La gestion des profils a été validée manuellement par l’utilisateur sur l’émulateur Android. Les essais ont confirmé la création, le choix des couleurs, l’affichage des initiales, la modification du nom et de la couleur, la suppression, le blocage des noms vides et la conservation des profils après arrêt et relance. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
+| Checklists | Détail d’un événement | Interface en mode clair |
+| :---: | :---: | :---: |
+| <a href="store/screenshots/04_checklists.png"><img src="store/screenshots/04_checklists.png" width="220" alt="Checklists dans DayTogether"></a> | <a href="store/screenshots/05_evenement.png"><img src="store/screenshots/05_evenement.png" width="220" alt="Détail d’un événement dans DayTogether"></a> | <a href="store/screenshots/06_mode_clair.png"><img src="store/screenshots/06_mode_clair.png" width="220" alt="Interface en mode clair dans DayTogether"></a> |
 
-Les événements peuvent être créés depuis l’accueil ou le calendrier, avec un titre obligatoire, une description facultative, une date, une heure, un profil et une catégorie. L’accueil liste les prochains événements dans l’ordre chronologique. Le calendrier indique les jours concernés avec les couleurs des profils, et la date sélectionnée est proposée à la création. Une carte ouvre les détails et donne accès à la modification et à la suppression avec confirmation.
+## Fonctionnalités
 
-Les filtres d’événements sont partagés entre l’accueil et le calendrier. Ils permettent de choisir plusieurs profils et une catégorie parmi Travail, Études, Santé, Famille, Loisirs et Autre. Les deux critères se combinent et s’appliquent également aux indicateurs de couleur du calendrier. Les critères actifs sont affichés, un bouton permet de les réinitialiser et un message apparaît si aucun événement ne correspond. La sélection est conservée lors d’un changement d’onglet ou d’une rotation. L’utilisateur a validé ces comportements sur émulateur Android, ainsi que le filtrage par profil ou par catégorie, leur combinaison, la sélection de plusieurs profils, le message sans résultat, la réinitialisation et les indicateurs de couleur. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
-
-La base Room version 6 ajoute un lien facultatif entre une checklist et un événement. La version 5 a ajouté le cache des jours fériés. La version 4 a ajouté le rappel de chaque événement. Les migrations successives conservent les profils, les événements, les checklists et les tâches. Les événements existants ont la valeur « Aucun rappel » après la migration. Si un profil est associé à des événements ou à des checklists, une fenêtre explique qu’il faut d’abord réattribuer ou supprimer les éléments associés.
-
-L’utilisateur a validé sur émulateur la conservation des anciens profils lors de la migration, la gestion des événements, les sélecteurs, les affichages sur l’accueil et le calendrier, les couleurs, la persistance au redémarrage, le refus d’un titre vide et la protection des profils associés. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
-
-L’onglet Checklists propose des listes communes à la famille ou liées à un profil. On peut créer, renommer, réattribuer ou supprimer une liste après confirmation. Chaque liste affiche sa progression et le nombre de tâches terminées et restantes. Le détail permet d’ajouter, modifier, supprimer, cocher et décocher les tâches. Les titres et tâches vides sont refusés. Les listes et leurs tâches sont enregistrées localement dans Room.
-
-Le formulaire de checklist permet de choisir un événement ou de retirer le lien avec « Aucun événement ». Plusieurs checklists peuvent partager le même événement. Ses détails affichent leur progression et ouvrent directement les tâches. La suppression d’un événement dissocie ses checklists. Leurs tâches, leur progression et leurs éventuels profils sont conservés. Les checklists existantes restent indépendantes après la migration 5 → 6.
-
-La gestion des checklists a été validée manuellement par l’utilisateur sur l’émulateur Android. Les essais ont confirmé la gestion des listes et des tâches, la progression, la protection des profils associés et la conservation des tâches et de leur état après redémarrage. Les profils et événements existants ont été conservés après la migration Room. Les dix vérifications sont détaillées dans [AI_LOG.md](AI_LOG.md).
-
-### Jours fériés français
-
-Le calendrier charge les jours fériés de France métropolitaine pour l’année affichée depuis l’[API officielle](https://calendrier.api.gouv.fr/jours-feries/). Un losange les distingue des événements personnels. La date sélectionnée affiche le nom officiel du jour férié, tel que fourni en français par l’API. Les événements personnels restent visibles le même jour. Les filtres de profils et de catégories s’appliquent aux événements personnels.
-
-L’option **Afficher les jours fériés français** dans **Paramètres** est activée par défaut. Une année récupérée reste consultable hors connexion. Le cache Room est réutilisé pendant 30 jours avant une tentative d’actualisation, et les données déjà présentes restent disponibles en cas d’échec. Sans cache ni réponse valide, le calendrier propose de réessayer. Une erreur de lecture du cache produit le même état. Si certaines dates du cache sont invalides, les dates valides restent consultables pendant la tentative d’actualisation.
-
-Sur l’émulateur Android, l’utilisateur a validé l’affichage des jours fériés en 2026 et 2027, leur marqueur distinct, le maintien des événements personnels, l’indépendance des filtres de profils, le réglage d’affichage et la consultation en mode avion. La persistance après redémarrage reste à vérifier. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
-
-### Rappels d’événements
-
-Le formulaire propose un rappel à l’heure de l’événement ou 5, 15, 30 minutes, 1 heure ou 1 jour avant. Le choix apparaît dans les détails. La notification affiche le titre, la date, l’heure et le profil. Si un formulaire est ouvert, l’événement indiqué attend la fermeture du formulaire. Une notification concernant un événement supprimé est ignorée. Si la programmation échoue après l’enregistrement, un message permet de réessayer sans enregistrer une deuxième fois.
-
-Dans **Paramètres → Notifications**, l’utilisateur peut autoriser les notifications et gérer l’accès aux alarmes exactes. Sans cet accès, Android peut retarder le rappel. DayTogether remet en place les rappels futurs après le redémarrage du téléphone et les actualise lors des modifications d’événements. Un rappel déjà dépassé au moment de la programmation est ignoré. Les restrictions Android, dont l’arrêt forcé de l’application et le blocage des notifications, peuvent empêcher la réception.
-
-#### Validation manuelle des rappels
-
-L’utilisateur a validé sur émulateur Android la gestion des autorisations, la réception à l’heure en arrière-plan, l’ouverture de l’événement depuis la notification, la réception après modification de l’heure et l’annulation après suppression. Les résultats détaillés figurent dans [AI_LOG.md](AI_LOG.md).
-
-#### Tests restant à effectuer
-
-- Redémarrage de l’appareil avec un rappel futur, puis vérification de sa réception sans rouvrir DayTogether.
-- Réception d’un rappel sans accès aux alarmes exactes, avec vérification du message sur les retards possibles et de l’absence de doublon.
-- Exécution sur appareil du test instrumenté de migration Room 3 → 4, précédemment compilé.
-
-L’application prend en charge Android 8.0 (API 26) et versions ultérieures. Le projet configure les SDK de compilation et cible sur l’API 37.
-
-L’interface suit le thème clair ou sombre du système. Les chaînes françaises par défaut se trouvent dans `res/values/strings.xml` et les traductions anglaises dans `res/values-en/strings.xml`. Le ViewModel de l’écran Profils expose un `StateFlow` et passe par le repository pour accéder à Room. Les schémas des versions 1 à 6 de la base se trouvent dans `app/schemas/`.
-
-### Interface et navigation
-
-L’accueil présente la date, le nombre d’événements du jour et les tâches restantes dans les checklists. Le bouton flottant ajoute un événement. Les cartes reprennent la couleur du profil, et le calendrier propose un retour direct à aujourd’hui tout en conservant les marqueurs d’événements et de jours fériés.
-
-Les écrans Profils et Checklists utilisent des lignes plus compactes. Les checklists affichent la progression en pourcentage ainsi que les compteurs. Les paramètres sont organisés en sections Calendrier, Notifications et À propos. Les formulaires partagent des espacements et un défilement adaptés à la saisie.
-
-La barre de navigation reste en bas en portrait et se place sur le côté en paysage lorsque la fenêtre est suffisamment large. DayTogether utilise une icône de lanceur adaptative avec une variante monochrome.
-
-## Structure de packages proposée
-
-Sous `app/src/main/java/com/daytogether/app/` :
-
-| Package | Responsabilité |
+| Espace | Fonctionnalités |
 | --- | --- |
-| `ui.calendar`, `ui.profile`, `ui.event`, `ui.checklist` | Écrans Compose et composants propres à chaque fonctionnalité |
-| `ui.components`, `ui.theme` | Composants partagés et thème Material 3 |
-| `presentation.calendar`, `presentation.profile`, `presentation.event`, `presentation.checklist` | ViewModels et états des écrans |
-| `data.model` | Modèles utilisés dans les échanges avec les repositories |
-| `data.repository` | Accès aux données et conversion des entités Room en modèles |
-| `data.local` | Base Room, DAO et entités |
-| `reminder` | Planification des rappels et affichage des notifications Android |
+| **Accueil** | Date du jour, résumé des événements et des tâches restantes, prochains événements par ordre chronologique et création rapide. |
+| **Calendrier** | Navigation mensuelle, sélection d’une date, retour à aujourd’hui, marqueurs aux couleurs des profils et création d’événement à la date sélectionnée. |
+| **Profils et événements** | Profils avec nom, initiales et choix parmi huit couleurs. Création, modification et suppression des événements, qui comportent un titre, une description facultative, une date, une heure, un profil et une catégorie. La suppression d’un profil lié à des éléments est bloquée. |
+| **Filtres** | Sélection de plusieurs profils et d’une catégorie. Les critères se combinent, s’appliquent à l’accueil et au calendrier et peuvent être réinitialisés. |
+| **Checklists** | Listes communes ou associées à un profil, gestion des tâches, compteurs et progression. Plusieurs listes peuvent être rattachées à un événement, et ses détails donnent accès à leurs tâches. |
+| **Jours fériés** | Jours fériés de France métropolitaine, signalés par un losange et affichés indépendamment des filtres. Leur affichage se règle dans les paramètres. |
+| **Rappels** | Notification à l’heure de l’événement ou 5, 15, 30 minutes, 1 heure ou 1 jour avant. Un appui sur la notification ouvre les détails de l’événement. |
 
-Les événements de l’interface sont transmis au ViewModel, qui appelle le repository. Le repository accède à Room et renvoie des données que le ViewModel transforme en état d’affichage.
+L’interface est disponible en français et en anglais, avec des thèmes clair et sombre. La navigation s’adapte à la largeur de la fenêtre. En paysage, les formulaires de saisie utilisent un dialogue plein écran avec un défilement commun au titre, aux champs et aux actions.
 
-## Compilation
+## Stack technique et architecture
 
-Depuis la racine du dépôt sous Windows, avec le SDK Android configuré dans Android Studio :
+Kotlin, Jetpack Compose, Material 3 et Navigation Compose pour l’interface. AndroidX Lifecycle, ViewModel, coroutines et `StateFlow` pour l’état. Room sur SQLite pour la persistance, Retrofit et Gson pour l’API des jours fériés. Gradle et son wrapper assurent la compilation. Android 8.0 (API 26) est la version minimale, avec compilation et cible configurées sur l’API 37.
+
+```mermaid
+flowchart LR
+    UI["Écrans Compose"] -->|Actions utilisateur| VM["ViewModels"]
+    VM -->|"État : StateFlow"| UI
+    VM -->|Lecture et écriture| Repo["Repositories"]
+    Repo --> DAO["DAO Room"]
+    DAO --> DB[("SQLite locale")]
+    Repo -->|Jours fériés| Client["Client Retrofit"]
+    Client --> API["API calendrier.api.gouv.fr"]
+    VM -->|Planification des rappels| Scheduler["Programmation Android"]
+```
+
+Compose collecte les flux d’état en tenant compte du cycle de vie. Les ViewModels appliquent les actions et délèguent l’accès aux données aux repositories. Les DAO et les entités Room restent dans la couche de persistance. `SavedStateHandle` conserve certains états temporaires, dont les brouillons et les filtres, lorsqu’Android restaure la tâche.
+
+## Organisation du dépôt
+
+Le module Android `:app` contient le code sous `app/src/main/java/com/daytogether/app/`.
+
+| Emplacement | Rôle |
+| --- | --- |
+| `ui/` | Écrans, formulaires, navigation, composants Material 3 et thèmes. |
+| `presentation/` | ViewModels et états des écrans. |
+| `data/model/`, `data/repository/` | Modèles de données et accès aux sources locales ou réseau. |
+| `data/local/`, `data/remote/` | Base Room, entités, DAO et client HTTP des jours fériés. |
+| `reminder/` | Programmation des alarmes, réception des signaux Android et affichage des notifications. |
+| [`app/src/main/res/`](app/src/main/res/) | Ressources d’interface, icônes et traductions françaises et anglaises. |
+| [`app/schemas/`](app/schemas/) | Schémas Room exportés pour les versions 1 à 6. |
+| [`app/src/test/`](app/src/test/), [`app/src/androidTest/`](app/src/androidTest/) | Tests unitaires et tests instrumentés. |
+
+## Persistance et migrations
+
+La base locale `daytogether.db` est en **version 6**. Elle stocke les profils, les événements, les checklists, leurs tâches et le cache des jours fériés.
+
+| Migration | Évolution |
+| --- | --- |
+| 1 → 2 | Ajout des événements et de leur association à un profil. |
+| 2 → 3 | Ajout des checklists et de leurs tâches. |
+| 3 → 4 | Ajout du réglage de rappel pour les événements. Les événements existants conservent l’option « Aucun rappel ». |
+| 4 → 5 | Ajout du cache des jours fériés. |
+| 5 → 6 | Ajout d’une colonne `eventId` facultative et indexée dans les checklists. La clé étrangère utilise `ON DELETE SET NULL`. |
+
+Room génère les migrations de 1 à 5. La migration 5 → 6 ajoute la colonne sur place. Les listes existantes restent indépendantes et la suppression d’un événement dissocie ses checklists tout en conservant leurs tâches et leur progression. La configuration de la base enregistre ce parcours de migrations sans repli destructif.
+
+## Fonctionnement hors connexion
+
+Les profils, événements, checklists et filtres fonctionnent sans connexion. Les rappels sont programmés localement. Pour les jours fériés, DayTogether interroge en HTTPS l’API publique `calendrier.api.gouv.fr` pour l’année affichée et conserve le résultat dans Room. Une année déjà téléchargée reste consultable hors ligne. Après 30 jours, l’application tente une actualisation et utilise les données en cache si le réseau échoue. Pour une année sans données valides, le calendrier indique que les jours fériés sont indisponibles et propose de réessayer.
+
+## Permissions Android et notifications
+
+| Permission | Usage |
+| --- | --- |
+| `INTERNET` | Récupérer les jours fériés de France métropolitaine. |
+| `POST_NOTIFICATIONS` | Afficher les notifications de rappel, avec autorisation de l’utilisateur à partir d’Android 13. |
+| `SCHEDULE_EXACT_ALARM` | Programmer un rappel à l’heure exacte lorsque l’accès est accordé sur les versions concernées d’Android. Une alarme approximative peut prendre le relais et arriver avec un retard. |
+| `RECEIVE_BOOT_COMPLETED` | Reprogrammer les rappels futurs après le redémarrage de l’appareil. |
+
+L’utilisateur peut gérer les autorisations dans **Paramètres → Notifications**. DayTogether actualise les rappels après modification d’un événement, les annule après suppression et ignore les échéances déjà passées. La notification affiche le titre, la date, l’heure et le profil. Si un brouillon est ouvert, l’ouverture des détails attend sa fermeture volontaire.
+
+## Compiler, installer et tester
+
+Depuis la racine du dépôt sous Windows, avec le SDK Android configuré dans Android Studio.
 
 ```powershell
-.\gradlew.bat assembleDebug testDebugUnitTest
+.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+.\gradlew.bat testDebugUnitTest
 ```
+
+`assembleDebug` produit `app/build/outputs/apk/debug/app-debug.apk`. `installDebug` requiert un appareil ou un émulateur déjà connecté. Les tests unitaires s’exécutent sur la machine de développement.
 
 ### Tests instrumentés isolés
 
-L’application normale conserve l’identifiant `com.daytogether.app`. Les tests ciblent **DayTogether Test** (`com.daytogether.app.instrumentation`), qui dispose de son propre stockage. Le runner vérifie le paquet cible avant de lancer les tests. Les tests Room utilisent chacun un fichier temporaire au nom unique dans ce stockage.
-
-Compiler la variante et son APK de tests, puis vérifier que la tâche connectée existe, sans installer d’APK :
+Un incident de disparition des données après une exécution des tests instrumentés a motivé la séparation des variantes. L’application habituelle utilise `com.daytogether.app`, tandis que les tests ciblent **DayTogether Test** (`com.daytogether.app.instrumentation`), qui dispose de son propre stockage Android. `IsolatedTestRunner` contrôle ce paquet avant de lancer les tests. Les tests Room utilisent des bases temporaires distinctes de la base utilisateur.
 
 ```powershell
 .\gradlew.bat assembleInstrumentation assembleInstrumentationAndroidTest
-.\gradlew.bat help --task :app:connectedInstrumentationAndroidTest
-```
-
-Après création des données témoins et autorisation d’exécuter les tests, utiliser la tâche dédiée sur l’émulateur :
-
-```powershell
 .\gradlew.bat :app:connectedInstrumentationAndroidTest
 ```
 
-Après le test, ouvrir l’application normale pour vérifier la conservation des données témoins.
+La première commande assemble les APK sans appareil. La seconde exécute les tests de la variante isolée sur un appareil ou un émulateur déjà connecté.
 
-### Validation du 4 décembre 2026
+### Derniers résultats disponibles
 
-Les rapports de cette validation indiquent 28 tests unitaires et 5 tests instrumentés isolés réussis. L’utilisateur a vérifié manuellement la conservation des profils, événements, checklists et tâches après fermeture de l’application, redémarrage de l’émulateur et exécution des tests instrumentés isolés.
+| Suite | Réussis | Échecs | Ignorés |
+| --- | ---: | ---: | ---: |
+| Unitaires · `testDebugUnitTest` | 45 | 0 | 0 |
+| Instrumentés isolés · `connectedInstrumentationAndroidTest` | 6 | 0 | 0 |
 
-Après les corrections de l’audit de `46f7797`, la compilation debug a réussi et les nouveaux rapports indiquent 40 tests unitaires et 5 tests instrumentés isolés réussis. Les détails et les essais de relance figurent dans [AI_LOG.md](AI_LOG.md).
+Les chiffres proviennent des derniers rapports locaux, dans `app/build/reports/tests/testDebugUnitTest/index.html` et `app/build/reports/androidTests/connected/instrumentation/index.html`. Le rapport instrumenté comprend le test de migration 5 → 6. Les validations manuelles et l’historique des vérifications figurent dans [AI_LOG.md](AI_LOG.md).
 
-Après installation des corrections, l’utilisateur a confirmé le 4 décembre 2026 la conservation des profils, événements et checklists, avec une progression toujours affichée à 33 % pour la checklist vérifiée. Les jours fériés s’affichaient correctement. Après activation des permissions Android, une notification a été reçue. Le clic a préservé le brouillon en cours et les détails de l’événement se sont ouverts automatiquement après sa fermeture volontaire.
+## Limites actuelles
 
-Le dialogue de réessai en cas d’échec de programmation d’un rappel reste à vérifier visuellement.
+- Les données sont locales. DayTogether ne synchronise ni les appareils ni les utilisateurs. Les réglages de sauvegarde et de transfert d’Android sont décrits dans la politique de confidentialité.
+- Les restrictions Android peuvent décaler ou empêcher la remise d’un rappel. Certains scénarios restent à valider sur appareil, dont la réception après redémarrage et sans accès aux alarmes exactes.
+- Les jours fériés se limitent à la France métropolitaine. Leurs noms sont fournis en français par l’API.
+- Le comportement des formulaires avec le clavier en paysage après la dernière correction et la restauration des brouillons après une interruption réelle du processus restent à confirmer sur appareil.
 
-### Validation de l’association des checklists aux événements
+## Évolutions possibles
 
-Le 4 décembre 2026, l’utilisateur a confirmé la conservation des données après la migration Room 5 → 6, puis après redémarrage et exécution des tests instrumentés isolés. Il a validé l’association de checklists existantes, l’accès direct aux tâches depuis les détails d’un événement, l’actualisation de la progression de 33 % à 67 %, l’association de plusieurs checklists, leur dissociation manuelle et la conservation des checklists et de leurs tâches après suppression de l’événement associé.
+- Proposer des événements récurrents et des rappels multiples.
+- Étudier l’import et l’export au format iCalendar.
+- Envisager un partage familial entre appareils, avec un mécanisme d’accès et de synchronisation adapté.
+- Compléter la validation sur appareil avec des essais de recréation de processus, d’accessibilité et de notifications.
 
-Les rapports Gradle du 4 décembre indiquent **42 tests unitaires** et **6 tests instrumentés isolés** réussis, avec zéro échec et zéro test ignoré. Le rapport instrumenté inclut le test de migration 5 → 6.
+## Livrables
 
-## Finition des formulaires et restauration de l’état
-
-En portrait, les formulaires d’événement, de profil, de checklist et de tâche conservent leur dialogue avec des champs défilants et des boutons fixes. En paysage, ils occupent tout l’écran. Le titre, les champs et les boutons défilent ensemble dans l’espace disponible au-dessus du clavier. Le sélecteur de date peut aussi défiler lorsque la hauteur disponible est réduite.
-
-Android peut restaurer les brouillons de création et de modification, les filtres de profils et de catégorie, ainsi que l’ouverture différée d’un rappel après recréation du processus. Cette restauration repose sur l’état sauvegardé de l’activité et de la navigation. Les brouillons restent temporaires. Après une fermeture forcée ou un retrait de la tâche des applications récentes, leur récupération n’est pas garantie.
-
-La compilation debug et les **45 tests unitaires** ont réussi après la correction du formulaire en paysage. Le test manuel avait confirmé le bon fonctionnement du portrait avant la correction. Le rendu avec le clavier ouvert dans les deux orientations et la restauration après une interruption réelle du processus restent à vérifier sur appareil.
-
-L’icône adaptative DayTogether représente un calendrier avec un cœur et comporte une variante monochrome pour les lanceurs compatibles.
+Le [dossier store/](store/) rassemble les textes de présentation, l’icône et les captures. La [politique de confidentialité](store/privacy_policy.md) décrit le stockage local, les sauvegardes Android, les permissions et l’accès à l’API des jours fériés.

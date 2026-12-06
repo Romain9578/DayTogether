@@ -1,0 +1,10 @@
+DayTogether réunit les événements et les tâches de votre famille dans un agenda sur votre appareil. Consultez le calendrier mensuel, retrouvez les rendez-vous à venir et voyez les tâches qu’il reste à accomplir.
+
+• Donnez à chaque membre de la famille un profil avec un nom et une couleur. Repérez les événements dans le calendrier grâce aux couleurs des profils, puis filtrez-les par profil et par catégorie.
+• Planifiez vos événements et choisissez un rappel à l’heure prévue ou à l’avance. Touchez une notification pour retrouver les détails de l’événement. Les rappels dépendent des autorisations Android.
+• Créez des checklists pour toute la famille ou pour un profil. Cochez les tâches au fur et à mesure et suivez leur progression. Associez plusieurs checklists à un événement et ouvrez leurs tâches depuis ses détails.
+• Affichez les jours fériés officiels de France métropolitaine dans le calendrier. Vous pouvez masquer cet affichage dans les paramètres.
+
+Les profils, événements et checklists restent accessibles hors connexion. Les jours fériés restent consultables après leur téléchargement pour l’année concernée.
+
+DayTogether propose une interface en français et en anglais, avec des modes clair et sombre.

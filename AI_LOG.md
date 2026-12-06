@@ -2,6 +2,8 @@
 
 Consigner chaque séance avec sa date, le prompt ou son résumé fidèle, les constats, les décisions techniques, les erreurs, les corrections et les vérifications effectuées. Retirer les données sensibles des extraits de prompts et de commandes.
 
+Le journal reprend les étapes représentatives du projet. Les prompts sont résumés à partir des demandes. L’environnement d’assistance documenté est Codex dans Android Studio, via les outils MCP de l’IDE. La famille GPT-6 est attestée pour les deux premières séances. La variante exacte et les modèles des autres séances ne sont pas documentés. Les dates de commit ajoutées comme repères situent les travaux dans Git. Elles peuvent différer de la date des échanges ou des essais manuels. Les choix effectivement retenus ou revus figurent dans les entrées. Aucun rejet supplémentaire n’est attribué sans trace.
+
 ## 2 décembre 2026 — Initialisation du projet
 
 **Outil et modèle**  
@@ -140,6 +142,8 @@ L’utilisateur a confirmé la réussite des neuf vérifications suivantes.
 
 ## Gestion des checklists
 
+**Repère Git** · 2 décembre 2026, commit `77cdfd4`.
+
 ### Prompt (résumé)
 
 Ajouter un onglet Checklists pour créer des listes communes ou liées à un profil, gérer leurs tâches et afficher leur progression. Préserver les données existantes par une migration Room et protéger la suppression des profils associés.
@@ -172,6 +176,8 @@ L’utilisateur a confirmé la réussite des dix vérifications suivantes.
 `.\gradlew.bat assembleDebug testDebugUnitTest --rerun --console=plain` a affiché `BUILD SUCCESSFUL` avec un code de sortie de 0. L’APK debug a été assemblé et les tests unitaires ont été réexécutés.
 
 ## Rappels d’événements
+
+**Repère Git** · 2 décembre 2026, commit `d40de82`.
 
 ### Prompt (résumé)
 
@@ -209,6 +215,8 @@ L’utilisateur a confirmé cinq vérifications réussies.
 
 ## Jours fériés français
 
+**Repère Git** · 2 décembre 2026, commit `f8d2844`.
+
 ### Prompt (résumé)
 
 Afficher les jours fériés de France métropolitaine depuis l’API officielle, les mettre en cache par année et permettre de les masquer dans les paramètres. Préserver les données existantes et l’affichage des événements personnels.
@@ -240,6 +248,8 @@ La consultation en mode avion est validée. La persistance des jours fériés ap
 
 ## Refonte de l’interface
 
+**Repère Git** · 2 décembre 2026, commit `841ca47`.
+
 ### Prompt (résumé)
 
 Harmoniser les cinq écrans, moderniser les formulaires et l’identité visuelle, améliorer la lisibilité en thème sombre et vérifier l’affichage en portrait et en paysage.
@@ -255,6 +265,8 @@ Le thème Material 3 harmonise les surfaces, la typographie et les formes. L’i
 L’APK a été déployé sur l’émulateur API 37. La première capture a échoué après une déconnexion ADB. Les captures suivantes ont permis d’inspecter l’accueil, le calendrier, les paramètres et le formulaire d’événement en portrait sombre, ainsi que le calendrier et la navigation latérale en paysage sombre. Le défilement avec le clavier effectivement affiché n’a pas été confirmé.
 
 ## 4 décembre 2026 — Isolation des tests instrumentés
+
+Lors d’une exécution antérieure de `connectedDebugAndroidTest`, l’utilisateur a constaté que ses profils, événements et checklists avaient disparu malgré `BUILD SUCCESSFUL`. Ce résultat Gradle atteste la fin des tests. La cause exacte de la disparition reste non établie dans les éléments consignés. Le paquet dédié a été retenu pour séparer le stockage des tests de celui de l’application principale.
 
 ### Prompt (résumé)
 
@@ -275,6 +287,12 @@ La liste des tâches Gradle confirme la présence de `:app:connectedInstrumentat
 Les rapports de cette validation indiquent 28 tests unitaires et 5 tests instrumentés isolés réussis. L’utilisateur a vérifié la conservation des profils, événements, checklists et tâches après fermeture de l’application, redémarrage de l’émulateur et exécution des tests instrumentés isolés.
 
 ## Corrections issues de l’audit de 46f7797
+
+**Repère Git** · 4 décembre 2026, commit `62b1250`.
+
+### Prompt (résumé)
+
+Auditer la robustesse du projet, puis protéger la lecture du cache des jours fériés, préserver un brouillon lors de l’ouverture d’un rappel et rendre les échecs de programmation explicites, avec réessai et tests ciblés.
 
 ### Réalisation
 
@@ -302,6 +320,8 @@ L’utilisateur a confirmé les résultats suivants.
 Le dialogue de réessai en cas d’échec de programmation d’un rappel reste à vérifier visuellement.
 
 ## Association facultative des checklists aux événements
+
+**Repère Git** · 4 décembre 2026, commit `28b98a7`.
 
 ### Prompt (résumé)
 
@@ -337,6 +357,8 @@ Le rapport `testDebugUnitTest` du 4 décembre à 12 h 04 indique **42 tests réu
 
 ## Finition de DayTogether depuis `28b98a7`
 
+**Repère Git** · 5 décembre 2026, commit `3459369`.
+
 ### Demande
 
 Rendre l’action Enregistrer accessible avec le clavier ouvert, examiner les formulaires dans les deux orientations et la restauration des brouillons et des filtres, retirer les ressources inutilisées et le test d’addition, puis vérifier les traductions, les données fictives et l’icône.
@@ -355,8 +377,47 @@ Rendre l’action Enregistrer accessible avec le clavier ouvert, examiner les fo
 
 ## Correction des formulaires en paysage — 5 décembre 2026
 
+**Prompt (résumé)** · Rendre les champs de saisie accessibles quand le clavier réduit la hauteur en paysage, vérifier les quatre types de formulaire et conserver le comportement en portrait.
+
 L’utilisateur a constaté en test manuel qu’avec le clavier ouvert en paysage, le formulaire de création d’événement affichait son titre et les boutons Annuler et Enregistrer, tandis que les champs disparaissaient. En portrait, le formulaire fonctionnait correctement.
 
 Après application des marges du clavier, le titre et les boutons fixes du dialogue Material 3 pouvaient prendre toute la hauteur disponible. Le dialogue partagé s’ouvre désormais en plein écran en paysage. Le titre, les champs et les boutons défilent ensemble au-dessus du clavier. La revue du code a confirmé que les éditeurs d’événement, de profil, de checklist et de tâche utilisent cette disposition. Le dialogue de portrait et la confirmation de suppression de checklist conservent leur présentation.
 
 `assembleDebug` et `testDebugUnitTest --rerun` ont affiché `BUILD SUCCESSFUL`. Le rapport indique 45 tests réussis, zéro échec et zéro test ignoré. Aucun émulateur ni test instrumenté n’a été lancé. Le rendu de la correction avec le clavier ouvert reste à confirmer sur appareil dans les deux orientations.
+
+## Livrables universitaires pour la fiche DayTogether — 5 décembre 2026
+
+La demande portait sur la préparation du titre, des descriptions et de la politique de confidentialité, l’export de l’icône existante et la création d’un dossier pour les futures captures réelles.
+
+Les textes de `store/` décrivent les fonctionnalités disponibles. La politique de confidentialité s’appuie sur le manifeste, les règles de sauvegarde Android et le client des jours fériés. La description courte compte 62 caractères. Les couches de couleur de l’icône adaptative ont été exportées en PNG et le fichier a été décodé pour confirmer ses dimensions de 512 × 512 pixels. Le dossier `store/screenshots/` a été réservé aux futures captures.
+
+`assembleDebug` a affiché `BUILD SUCCESSFUL`. Aucun fichier Kotlin n’a été modifié et aucun émulateur n’a été démarré.
+
+## README final pour le rendu de Licence 3 — 5 décembre 2026
+
+Le README présente le besoin, les fonctionnalités livrées, l’architecture MVVM, Room et les migrations, le mode hors connexion, les permissions, les commandes et les limites. Les six captures fournies ont été renommées pour remplacer `.png.png` par `.png`. Le décodage a confirmé six PNG de 1080 × 2400 pixels, intégrés en deux rangées avec accès aux originaux.
+
+Les deux rapports Gradle consultés indiquent 45 tests unitaires et 6 tests instrumentés isolés réussis, avec zéro échec et zéro test ignoré dans chaque suite. `assembleDebug` a affiché `BUILD SUCCESSFUL`. Les rapports ont été consultés sans rejouer les tests ni démarrer d’émulateur.
+
+## Bilan technique — 6 décembre 2026
+
+### Résultats confirmés
+
+- Les derniers rapports locaux indiquent **45 tests unitaires réussis** et **6 tests instrumentés isolés réussis**, avec **zéro échec et zéro test ignoré** dans chacune des deux suites. Les rapports ont été consultés sans relancer les tests.
+- Room est en **version 6**. Le rapport instrumenté comprend le test de la migration 5 → 6. L’utilisateur a confirmé manuellement la conservation des données après cette migration, après redémarrage et après l’exécution des tests instrumentés isolés.
+- Le [README.md](README.md) et le [dossier store/](store/) sont finalisés pour le rendu. Le README intègre les **six captures réelles** fournies, et le dossier contient les textes de présentation, la politique de confidentialité et l’icône exportée.
+- Pour cette finalisation, la demande était de vérifier le journal, de conserver ses entrées et d’ajouter un bilan documenté et réflexif. Les dates ajoutées ont été rapprochées de l’historique Git. `assembleDebug` a affiché `BUILD SUCCESSFUL`. Aucun test ni émulateur n’a été lancé et aucune donnée n’a été modifiée.
+
+### Vérifications qui restent ouvertes
+
+Le journal ne consigne pas de nouvelle validation sur appareil du formulaire en paysage avec le clavier depuis la correction, ni de reproduction réelle de la restauration des brouillons après interruption du processus. La réception des rappels après redémarrage et sans accès aux alarmes exactes, ainsi que l’affichage du dialogue de réessai en cas d’échec de programmation, restent aussi à valider sur appareil.
+
+## Bilan réflexif sur l’utilisation de l’IA
+
+L’IA m’a fait gagner du temps sur la structure du code Kotlin, les écrans Jetpack Compose et les migrations Room. Je pouvais partir d’une proposition, l’examiner, puis vérifier le résultat sur l’application. J’ai avancé par étapes, du calendrier aux checklists et aux rappels, avec des essais manuels et des commits Git réguliers pour garder des repères. Cette façon de travailler m’a aidé à repérer les régressions et à retrouver les décisions prises à chaque étape.
+
+La disparition de mes données après les premiers tests instrumentés a marqué le projet. Gradle affichait pourtant `BUILD SUCCESSFUL`. La cause exacte est restée incertaine, mais l’incident a motivé la création d’une application de test avec son propre paquet et son propre stockage. J’ai ensuite vérifié la conservation de mes données après les tests isolés. Le clavier m’a donné une autre leçon. Le premier ajustement rendait les boutons accessibles, puis un essai en paysage a montré que les champs pouvaient disparaître. Ce cas a conduit au formulaire plein écran défilant, dont le rendu reste à confirmer sur appareil.
+
+L’audit m’a aidé à examiner des cas qui passent facilement inaperçus en usage normal, comme une lecture locale qui échoue, une notification qui arrive pendant la rédaction d’un brouillon ou un rappel qui ne peut pas être programmé. J’ai mieux compris la séparation entre l’interface, l’état et les données, le rôle des migrations et ce que les différents types de tests permettent de vérifier. Une proposition de l’IA peut compiler et rester inadaptée à un usage réel. La vérification humaine reste indispensable, en particulier pour l’ergonomie et la conservation des données.
+
+Dans un prochain projet, j’isolerais les tests instrumentés dès le début. Je définirais aussi plus tôt des scénarios de validation pour les migrations, le mode hors connexion, le clavier et le redémarrage afin de pouvoir les rejouer à chaque étape.
